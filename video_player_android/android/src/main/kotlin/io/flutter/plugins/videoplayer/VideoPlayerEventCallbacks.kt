@@ -43,6 +43,34 @@ private constructor(
     eventSink.success(VideoTrackChangedEvent(selectedTrackId))
   }
 
+  override fun onPlaybackWindowChanged(window: PlatformPlaybackWindow) {
+    eventSink.success(PlaybackWindowChangedEvent(window))
+  }
+
+  override fun onSubtitleTracksChanged(tracks: List<ExoPlayerSubtitleTrackData>) {
+    eventSink.success(SubtitleTracksChangedEvent(tracks))
+  }
+
+  override fun onSubtitleTrackChanged(selectedTrackId: String?) {
+    eventSink.success(SubtitleTrackChangedEvent(selectedTrackId))
+  }
+
+  override fun onSubtitleCuesChanged(cues: List<PlatformSubtitleCue>) {
+    eventSink.success(SubtitleCuesChangedEvent(cues))
+  }
+
+  override fun onEqualizerStateChanged(state: PlatformEqualizerState) {
+    eventSink.success(EqualizerStateChangedEvent(state))
+  }
+
+  override fun onPlaybackCapabilitiesChanged(capabilities: PlatformPlaybackCapabilities) {
+    eventSink.success(PlaybackCapabilitiesChangedEvent(capabilities))
+  }
+
+  override fun onVideoTrackEnabledChanged(isEnabled: Boolean) {
+    eventSink.success(VideoTrackEnabledChangedEvent(isEnabled))
+  }
+
   override fun onDisposed() {
     eventChannel?.setStreamHandler(null)
   }

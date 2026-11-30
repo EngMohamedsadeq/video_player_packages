@@ -25,6 +25,20 @@ internal interface VideoPlayerCallbacks {
 
   fun onVideoTrackChanged(selectedTrackId: String?)
 
+  fun onPlaybackWindowChanged(window: PlatformPlaybackWindow) {}
+
+  fun onSubtitleTracksChanged(tracks: List<ExoPlayerSubtitleTrackData>) {}
+
+  fun onSubtitleTrackChanged(selectedTrackId: String?) {}
+
+  fun onSubtitleCuesChanged(cues: List<PlatformSubtitleCue>) {}
+
+  fun onEqualizerStateChanged(state: PlatformEqualizerState) {}
+
+  fun onPlaybackCapabilitiesChanged(capabilities: PlatformPlaybackCapabilities) {}
+
+  fun onVideoTrackEnabledChanged(isEnabled: Boolean) {}
+
   /* Called when the player is disposed and the channel is no longer needed. */
   fun onDisposed()
 }

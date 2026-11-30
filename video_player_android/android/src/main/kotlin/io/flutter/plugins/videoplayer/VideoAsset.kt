@@ -60,14 +60,20 @@ protected constructor(@JvmField protected val assetUrl: String?) {
      * @param httpHeaders HTTP headers to set for a request.
      * @return the asset.
      */
+    @JvmOverloads
     fun fromRemoteUrl(
         remoteUrl: String?,
         streamingFormat: StreamingFormat,
         httpHeaders: Map<String, String>,
-        userAgent: String?
+        userAgent: String?,
+        networkOptions: PlatformNetworkOptions? = null,
     ): VideoAsset {
       return HttpVideoAsset(
-          remoteUrl, streamingFormat, HashMap<String, String>(httpHeaders), userAgent)
+          remoteUrl,
+          streamingFormat,
+          HashMap<String, String>(httpHeaders),
+          userAgent,
+          networkOptions)
     }
 
     /**
@@ -76,9 +82,13 @@ protected constructor(@JvmField protected val assetUrl: String?) {
      * @param rtspUrl remote asset, beginning with `rtsp://`.
      * @return the asset.
      */
-    fun fromRtspUrl(rtspUrl: String): VideoAsset {
+    @JvmOverloads
+    fun fromRtspUrl(
+        rtspUrl: String,
+        networkOptions: PlatformNetworkOptions? = null,
+    ): VideoAsset {
       require(rtspUrl.startsWith("rtsp://")) { "rtspUrl must start with 'rtsp://'" }
-      return RtspVideoAsset(rtspUrl)
+      return RtspVideoAsset(rtspUrl, networkOptions)
     }
   }
 }

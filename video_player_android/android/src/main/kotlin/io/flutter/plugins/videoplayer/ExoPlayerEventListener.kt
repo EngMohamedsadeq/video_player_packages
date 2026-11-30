@@ -5,17 +5,22 @@ package io.flutter.plugins.videoplayer
 
 import android.os.Handler
 import android.os.Looper
+import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
 import androidx.media3.common.Tracks
+import androidx.media3.common.text.CueGroup
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 
+@OptIn(UnstableApi::class)
 internal abstract class ExoPlayerEventListener(
     protected val exoPlayer: ExoPlayer,
     protected val events: VideoPlayerCallbacks
 ) : Player.Listener {
+  internal var extensionsListener: PlaybackExtensionsController? = null
   private var isInitialized = false
   private var isWaitingForValidDuration = false
   private val mainHandler = Handler(Looper.getMainLooper())
@@ -125,6 +130,26 @@ internal abstract class ExoPlayerEventListener(
     // Find the currently selected video track and notify
     val selectedVideoTrackId = findSelectedVideoTrackId(tracks)
     events.onVideoTrackChanged(selectedVideoTrackId)
+  }
+
+  override fun onEvents(player: Player, events: Player.Events) {
+    extensionsListener?.onEvents(player, events)
+  }
+
+  override fun onAudioSessionIdChanged(audioSessionId: Int) {
+    extensionsListener?.onAudioSessionIdChanged(audioSessionId)
+  }
+
+  override fun onCues(cueGroup: CueGroup) {
+    extensionsListener?.onCues(cueGroup)
+  }
+
+  override fun onPositionDiscontinuity(
+      oldPosition: Player.PositionInfo,
+      newPosition: Player.PositionInfo,
+      reason: Int,
+  ) {
+    extensionsListener?.onPositionDiscontinuity(reason)
   }
 
   /**

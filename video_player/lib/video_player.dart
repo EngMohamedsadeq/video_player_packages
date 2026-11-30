@@ -8,6 +8,7 @@ import 'dart:math' as math show max;
 
 import 'package:collection/collection.dart' as collection;
 import 'package:flutter/foundation.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart'
@@ -19,13 +20,42 @@ export 'package:video_player_platform_interface/video_player_platform_interface.
     show
         DataSourceType,
         DurationRange,
+        VideoAudioOffloadMode,
+        VideoAudioOffloadPreferences,
+        VideoBufferDurations,
+        VideoBufferOptions,
+        VideoDecoderMode,
+        VideoDecoderOptions,
+        VideoEqualizerBand,
+        VideoEqualizerPreset,
+        VideoEqualizerState,
         VideoFormat,
+        VideoFrameRateStrategy,
+        VideoNetworkOptions,
+        VideoPlaybackCapabilities,
+        VideoPlaybackWindow,
         VideoPlayerOptions,
         VideoPlayerWebOptions,
         VideoPlayerWebOptionsControls,
-        VideoViewType;
+        VideoQualityConstraints,
+        VideoScrubbingParameters,
+        VideoStreamType,
+        VideoSubtitleAlignment,
+        VideoSubtitleAnchorType,
+        VideoSubtitleAnnotationPosition,
+        VideoSubtitleCue,
+        VideoSubtitleEmphasisFill,
+        VideoSubtitleEmphasisShape,
+        VideoSubtitleLineType,
+        VideoSubtitleSpan,
+        VideoSubtitleTextSizeType,
+        VideoSubtitleTrack,
+        VideoSubtitleVerticalType,
+        VideoViewType,
+        VideoWakeMode;
 
 export 'src/closed_caption_file.dart';
+export 'src/subtitle_overlay.dart';
 
 /// Represents an audio track in a video with its metadata.
 @immutable
@@ -164,6 +194,12 @@ class VideoPlayerValue {
     this.errorDescription,
     this.isCompleted = false,
     this.preventsDisplaySleepDuringVideoPlayback = true,
+    this.playbackWindow = const platform_interface.VideoPlaybackWindow.unknown(),
+    this.subtitleTracks = const <platform_interface.VideoSubtitleTrack>[],
+    this.subtitleCues = const <platform_interface.VideoSubtitleCue>[],
+    this.equalizerState = const platform_interface.VideoEqualizerState.unsupported(),
+    this.playbackCapabilities = const platform_interface.VideoPlaybackCapabilities.unsupported(),
+    this.isVideoTrackEnabled = true,
   });
 
   /// Returns an instance for a video that hasn't been loaded.
@@ -241,6 +277,70 @@ class VideoPlayerValue {
   /// Indicates whether or not the video has been loaded and is ready to play.
   final bool isInitialized;
 
+  /// Active timeline window, live status, and DVR bounds reported by the
+  /// platform player.
+  final platform_interface.VideoPlaybackWindow playbackWindow;
+
+  /// Discovered embedded subtitle tracks for the currently loaded media.
+  final List<platform_interface.VideoSubtitleTrack> subtitleTracks;
+
+  /// Active synchronized embedded subtitle cues at the current playback time.
+  final List<platform_interface.VideoSubtitleCue> subtitleCues;
+
+  /// Support status, control ownership, bands, and presets for the native
+  /// audio equalizer.
+  final platform_interface.VideoEqualizerState equalizerState;
+
+  /// Runtime Media3 engine capability flags reported for this controller.
+  final platform_interface.VideoPlaybackCapabilities playbackCapabilities;
+
+  /// Whether video track decoding and rendering are currently enabled.
+  final bool isVideoTrackEnabled;
+
+  /// Classification of the current media stream (standard VOD, live, or live
+  /// with DVR).
+  platform_interface.VideoStreamType get streamType => playbackWindow.streamType;
+
+  /// Whether the loaded media is a live broadcast.
+  bool get isLive => playbackWindow.isLive;
+
+  /// Whether the loaded live broadcast supports DVR window seeking.
+  bool get isDvrSupported => playbackWindow.isDvrSupported;
+
+  /// Whether seeking within the current media or DVR window is permitted.
+  bool get isSeekable =>
+      playbackWindow.isKnown ? playbackWindow.isSeekable : duration > Duration.zero;
+
+  /// Whether jumping back to the live edge is currently available.
+  bool get canSeekToLive => playbackWindow.canSeekToLive;
+
+  /// Seekable DVR time-shift window bounds relative to the window start, or
+  /// `null` when DVR is not active.
+  platform_interface.DurationRange? get dvrRange {
+    if (!playbackWindow.isDvrSupported || playbackWindow.duration == null) {
+      return null;
+    }
+    return platform_interface.DurationRange(
+      playbackWindow.startOffset,
+      playbackWindow.endOffset,
+    );
+  }
+
+  /// Estimated distance behind the live edge for live streams, or `null` when
+  /// not live or live bounds are unknown.
+  Duration? get liveOffset => playbackWindow.liveOffsetFor(position);
+
+  /// The currently selected embedded subtitle track, or `null` if none is
+  /// selected.
+  platform_interface.VideoSubtitleTrack? get selectedSubtitleTrack {
+    for (final platform_interface.VideoSubtitleTrack track in subtitleTracks) {
+      if (track.isSelected) {
+        return track;
+      }
+    }
+    return null;
+  }
+
   /// Indicates whether or not the video is in an error state. If this is true
   /// [errorDescription] should have information about the problem.
   bool get hasError => errorDescription != null;
@@ -281,6 +381,12 @@ class VideoPlayerValue {
     String? errorDescription = _defaultErrorDescription,
     bool? isCompleted,
     bool? preventsDisplaySleepDuringVideoPlayback,
+    platform_interface.VideoPlaybackWindow? playbackWindow,
+    List<platform_interface.VideoSubtitleTrack>? subtitleTracks,
+    List<platform_interface.VideoSubtitleCue>? subtitleCues,
+    platform_interface.VideoEqualizerState? equalizerState,
+    platform_interface.VideoPlaybackCapabilities? playbackCapabilities,
+    bool? isVideoTrackEnabled,
   }) {
     return VideoPlayerValue(
       duration: duration ?? this.duration,
@@ -302,6 +408,12 @@ class VideoPlayerValue {
       isCompleted: isCompleted ?? this.isCompleted,
       preventsDisplaySleepDuringVideoPlayback:
           preventsDisplaySleepDuringVideoPlayback ?? this.preventsDisplaySleepDuringVideoPlayback,
+      playbackWindow: playbackWindow ?? this.playbackWindow,
+      subtitleTracks: subtitleTracks ?? this.subtitleTracks,
+      subtitleCues: subtitleCues ?? this.subtitleCues,
+      equalizerState: equalizerState ?? this.equalizerState,
+      playbackCapabilities: playbackCapabilities ?? this.playbackCapabilities,
+      isVideoTrackEnabled: isVideoTrackEnabled ?? this.isVideoTrackEnabled,
     );
   }
 
@@ -322,7 +434,13 @@ class VideoPlayerValue {
         'playbackSpeed: $playbackSpeed, '
         'errorDescription: $errorDescription, '
         'isCompleted: $isCompleted, '
-        'preventsDisplaySleepDuringVideoPlayback: $preventsDisplaySleepDuringVideoPlayback),';
+        'preventsDisplaySleepDuringVideoPlayback: $preventsDisplaySleepDuringVideoPlayback, '
+        'playbackWindow: $playbackWindow, '
+        'subtitleTracks: $subtitleTracks, '
+        'subtitleCues: $subtitleCues, '
+        'equalizerState: $equalizerState, '
+        'playbackCapabilities: $playbackCapabilities, '
+        'isVideoTrackEnabled: $isVideoTrackEnabled),';
   }
 
   @override
@@ -345,10 +463,16 @@ class VideoPlayerValue {
           rotationCorrection == other.rotationCorrection &&
           isInitialized == other.isInitialized &&
           isCompleted == other.isCompleted &&
-          preventsDisplaySleepDuringVideoPlayback == other.preventsDisplaySleepDuringVideoPlayback;
+          preventsDisplaySleepDuringVideoPlayback == other.preventsDisplaySleepDuringVideoPlayback &&
+          playbackWindow == other.playbackWindow &&
+          listEquals(subtitleTracks, other.subtitleTracks) &&
+          listEquals(subtitleCues, other.subtitleCues) &&
+          equalizerState == other.equalizerState &&
+          playbackCapabilities == other.playbackCapabilities &&
+          isVideoTrackEnabled == other.isVideoTrackEnabled;
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll(<Object?>[
     duration,
     position,
     caption,
@@ -365,7 +489,13 @@ class VideoPlayerValue {
     isInitialized,
     isCompleted,
     preventsDisplaySleepDuringVideoPlayback,
-  );
+    playbackWindow,
+    Object.hashAll(subtitleTracks),
+    Object.hashAll(subtitleCues),
+    equalizerState,
+    playbackCapabilities,
+    isVideoTrackEnabled,
+  ]);
 }
 
 /// Controls a platform video player, and provides updates when the state is
@@ -566,6 +696,7 @@ class VideoPlayerController extends ValueNotifier<VideoPlayerValue> {
 
   /// Attempts to open the given [dataSource] and load metadata about the video.
   Future<void> initialize() async {
+    videoPlayerOptions?.validate();
     final bool allowBackgroundPlayback = videoPlayerOptions?.allowBackgroundPlayback ?? false;
     if (!allowBackgroundPlayback) {
       _lifeCycleObserver = _VideoAppLifeCycleObserver(this);
@@ -633,8 +764,13 @@ class VideoPlayerController extends ValueNotifier<VideoPlayerValue> {
 
       switch (event.eventType) {
         case platform_interface.VideoEventType.initialized:
+          final Duration? rawDuration = event.duration;
+          final Duration? normalizedDuration =
+              rawDuration != null && rawDuration.isNegative
+                  ? (value.playbackWindow.duration ?? Duration.zero)
+                  : rawDuration;
           value = value.copyWith(
-            duration: event.duration,
+            duration: normalizedDuration,
             size: event.size,
             rotationCorrection: event.rotationCorrection,
             isInitialized: event.duration != null,
@@ -673,6 +809,45 @@ class VideoPlayerController extends ValueNotifier<VideoPlayerValue> {
             value = value.copyWith(isPlaying: event.isPlaying, isCompleted: false);
           } else {
             value = value.copyWith(isPlaying: event.isPlaying);
+          }
+        case platform_interface.VideoEventType.playbackWindowChanged:
+          final platform_interface.VideoPlaybackWindow? window = event.playbackWindow;
+          if (window != null) {
+            final Duration updatedDuration =
+                window.isLive ? (window.duration ?? Duration.zero) : value.duration;
+            value = value.copyWith(playbackWindow: window, duration: updatedDuration);
+            if (value.isInitialized && !value.isPlaying) {
+              unawaited(_refreshPosition());
+            }
+          }
+        case platform_interface.VideoEventType.subtitleTracksChanged:
+          final List<platform_interface.VideoSubtitleTrack>? tracks = event.subtitleTracks;
+          if (tracks != null) {
+            value = value.copyWith(
+              subtitleTracks: List<platform_interface.VideoSubtitleTrack>.unmodifiable(tracks),
+            );
+          }
+        case platform_interface.VideoEventType.subtitleCuesChanged:
+          final List<platform_interface.VideoSubtitleCue>? cues = event.subtitleCues;
+          if (cues != null) {
+            value = value.copyWith(
+              subtitleCues: List<platform_interface.VideoSubtitleCue>.unmodifiable(cues),
+            );
+          }
+        case platform_interface.VideoEventType.equalizerStateChanged:
+          final platform_interface.VideoEqualizerState? equalizerState = event.equalizerState;
+          if (equalizerState != null) {
+            value = value.copyWith(equalizerState: equalizerState);
+          }
+        case platform_interface.VideoEventType.playbackCapabilitiesChanged:
+          final platform_interface.VideoPlaybackCapabilities? caps = event.playbackCapabilities;
+          if (caps != null) {
+            value = value.copyWith(playbackCapabilities: caps);
+          }
+        case platform_interface.VideoEventType.videoTrackEnabledChanged:
+          final bool? videoEnabled = event.isVideoTrackEnabled;
+          if (videoEnabled != null) {
+            value = value.copyWith(isVideoTrackEnabled: videoEnabled);
           }
         case platform_interface.VideoEventType.unknown:
           break;
@@ -726,7 +901,7 @@ class VideoPlayerController extends ValueNotifier<VideoPlayerValue> {
   /// has been sent to the platform, not when playback itself is totally
   /// finished.
   Future<void> play() async {
-    if (value.position == value.duration) {
+    if (!value.isLive && value.duration > Duration.zero && value.position == value.duration) {
       await seekTo(Duration.zero);
     }
     value = value.copyWith(isPlaying: true);
@@ -843,8 +1018,15 @@ class VideoPlayerController extends ValueNotifier<VideoPlayerValue> {
     if (_isDisposedOrNotInitialized) {
       return;
     }
-    if (position > value.duration) {
-      position = value.duration;
+    final platform_interface.VideoPlaybackWindow window = value.playbackWindow;
+    if (window.isKnown && !window.isSeekable) {
+      return;
+    }
+    final Duration maxDuration = window.isKnown
+        ? (window.duration ?? const Duration(days: 36500))
+        : value.duration;
+    if (position > maxDuration) {
+      position = maxDuration;
     } else if (position < Duration.zero) {
       position = Duration.zero;
     }
@@ -982,6 +1164,21 @@ class VideoPlayerController extends ValueNotifier<VideoPlayerValue> {
     if (_isDisposed) {
       return;
     }
+    final platform_interface.VideoPlaybackWindow window = value.playbackWindow;
+    if (window.isLive) {
+      final Duration? windowDuration = window.duration;
+      if (windowDuration != null && position > windowDuration) {
+        position = windowDuration;
+      } else if (position < Duration.zero) {
+        position = Duration.zero;
+      }
+      value = value.copyWith(
+        position: position,
+        caption: _getCaptionAt(position),
+        isCompleted: false,
+      );
+      return;
+    }
     // The underlying native implementation on some platforms sometimes reports
     // a position slightly past the reported max duration. Clamp to the duration
     // to insulate clients from this behavior.
@@ -993,6 +1190,17 @@ class VideoPlayerController extends ValueNotifier<VideoPlayerValue> {
       caption: _getCaptionAt(position),
       isCompleted: position == value.duration,
     );
+  }
+
+  Future<void> _refreshPosition() async {
+    try {
+      final Duration? current = await position;
+      if (!_isDisposedOrNotInitialized && current != null) {
+        _updatePosition(current);
+      }
+    } on PlatformException {
+      // The native player may already have been released.
+    }
   }
 
   @override
@@ -1127,6 +1335,359 @@ class VideoPlayerController extends ValueNotifier<VideoPlayerValue> {
   /// to avoid [UnimplementedError] exceptions on unsupported platforms.
   bool isVideoTrackSupportAvailable() {
     return _videoPlayerPlatform.isVideoTrackSupportAvailable();
+  }
+
+  /// Whether embedded subtitle track discovery, selection, and synchronized
+  /// cue emission are supported on this platform.
+  bool isSubtitleTrackSupportAvailable() {
+    return _videoPlayerPlatform.isSubtitleTrackSupportAvailable();
+  }
+
+  /// Gets the available embedded subtitle tracks for the loaded media.
+  ///
+  /// Throws a [StateError] if this controller has been disposed.
+  Future<List<platform_interface.VideoSubtitleTrack>> getSubtitleTracks() async {
+    if (_isDisposed) {
+      throw StateError('VideoPlayerController is disposed');
+    }
+    if (!value.isInitialized || !isSubtitleTrackSupportAvailable()) {
+      return const <platform_interface.VideoSubtitleTrack>[];
+    }
+    final List<platform_interface.VideoSubtitleTrack> tracks =
+        List<platform_interface.VideoSubtitleTrack>.unmodifiable(
+          await _videoPlayerPlatform.getSubtitleTracks(_playerId),
+        );
+    if (!_isDisposed) {
+      value = value.copyWith(subtitleTracks: tracks);
+    }
+    return tracks;
+  }
+
+  /// Selects an embedded subtitle [track], or passes `null` to disable embedded
+  /// subtitles.
+  ///
+  /// External captions loaded via [closedCaptionFile] remain unaffected.
+  ///
+  /// Throws a [StateError] if this controller is disposed or not initialized.
+  Future<void> selectSubtitleTrack(platform_interface.VideoSubtitleTrack? track) async {
+    if (_isDisposedOrNotInitialized) {
+      throw StateError('VideoPlayerController is disposed or not initialized');
+    }
+    await _videoPlayerPlatform.selectSubtitleTrack(_playerId, track);
+    if (_isDisposed) {
+      return;
+    }
+    if (track == null) {
+      value = value.copyWith(subtitleCues: const <platform_interface.VideoSubtitleCue>[]);
+    }
+    await getSubtitleTracks();
+  }
+
+  /// Disables any active embedded subtitle track.
+  ///
+  /// Throws a [StateError] if this controller is disposed or not initialized.
+  Future<void> disableSubtitleTracks() {
+    return selectSubtitleTrack(null);
+  }
+
+  /// Whether native audio equalizer control is supported on this platform.
+  ///
+  /// For device-level and current audio session support details, also inspect
+  /// [VideoEqualizerState.isSupported] on [VideoPlayerValue.equalizerState] or
+  /// via [getEqualizerState].
+  bool isEqualizerSupportAvailable() {
+    return _videoPlayerPlatform.isEqualizerSupportAvailable();
+  }
+
+  /// Gets the current native equalizer support, control, and band settings.
+  ///
+  /// Throws a [StateError] if this controller has been disposed.
+  Future<platform_interface.VideoEqualizerState> getEqualizerState() async {
+    if (_isDisposed) {
+      throw StateError('VideoPlayerController is disposed');
+    }
+    if (!value.isInitialized || !isEqualizerSupportAvailable()) {
+      return const platform_interface.VideoEqualizerState.unsupported();
+    }
+    final platform_interface.VideoEqualizerState state = await _videoPlayerPlatform
+        .getEqualizerState(_playerId);
+    if (!_isDisposed) {
+      value = value.copyWith(equalizerState: state);
+    }
+    return state;
+  }
+
+  /// Enables or disables the native audio equalizer.
+  ///
+  /// Throws a [StateError] if this controller is disposed or not initialized.
+  Future<void> setEqualizerEnabled(bool enabled) async {
+    if (_isDisposedOrNotInitialized) {
+      throw StateError('VideoPlayerController is disposed or not initialized');
+    }
+    final platform_interface.VideoEqualizerState state =
+        await _videoPlayerPlatform.setEqualizerEnabled(_playerId, enabled);
+    if (!_isDisposed) {
+      value = value.copyWith(equalizerState: state);
+    }
+  }
+
+  /// Selects the built-in equalizer preset at [presetIndex].
+  ///
+  /// Throws a [StateError] if this controller is disposed or not initialized.
+  Future<void> setEqualizerPreset(int presetIndex) async {
+    if (_isDisposedOrNotInitialized) {
+      throw StateError('VideoPlayerController is disposed or not initialized');
+    }
+    final platform_interface.VideoEqualizerState state =
+        await _videoPlayerPlatform.setEqualizerPreset(_playerId, presetIndex);
+    if (!_isDisposed) {
+      value = value.copyWith(equalizerState: state);
+    }
+  }
+
+  /// Sets the gain of equalizer band [bandIndex] to [levelMillibels], switching
+  /// the equalizer into custom mode.
+  ///
+  /// Throws a [StateError] if this controller is disposed or not initialized.
+  Future<void> setEqualizerBandLevel(int bandIndex, int levelMillibels) async {
+    if (_isDisposedOrNotInitialized) {
+      throw StateError('VideoPlayerController is disposed or not initialized');
+    }
+    final platform_interface.VideoEqualizerState state =
+        await _videoPlayerPlatform.setEqualizerBandLevel(
+          _playerId,
+          bandIndex,
+          levelMillibels,
+        );
+    if (!_isDisposed) {
+      value = value.copyWith(equalizerState: state);
+    }
+  }
+
+  /// Sets the gains in millibels for all equalizer bands in [levelsMillibels],
+  /// switching the equalizer into custom mode.
+  ///
+  /// Throws a [StateError] if this controller is disposed or not initialized.
+  Future<void> setEqualizerBandLevels(List<int> levelsMillibels) async {
+    if (_isDisposedOrNotInitialized) {
+      throw StateError('VideoPlayerController is disposed or not initialized');
+    }
+    final platform_interface.VideoEqualizerState state =
+        await _videoPlayerPlatform.setEqualizerBandLevels(_playerId, levelsMillibels);
+    if (!_isDisposed) {
+      value = value.copyWith(equalizerState: state);
+    }
+  }
+
+  /// Resets all equalizer band gains to zero millibels.
+  ///
+  /// Throws a [StateError] if this controller is disposed or not initialized.
+  Future<void> resetEqualizer() async {
+    if (_isDisposedOrNotInitialized) {
+      throw StateError('VideoPlayerController is disposed or not initialized');
+    }
+    final platform_interface.VideoEqualizerState state =
+        await _videoPlayerPlatform.resetEqualizer(_playerId);
+    if (!_isDisposed) {
+      value = value.copyWith(equalizerState: state);
+    }
+  }
+
+  /// Whether live streaming and DVR window metadata and controls are supported
+  /// on this platform.
+  bool isLiveStreamSupportAvailable() {
+    return _videoPlayerPlatform.isLiveStreamSupportAvailable();
+  }
+
+  /// Gets the current native timeline window, live stream classification, and
+  /// dynamic DVR window bounds.
+  ///
+  /// Throws a [StateError] if this controller has been disposed.
+  Future<platform_interface.VideoPlaybackWindow> getPlaybackWindow() async {
+    if (_isDisposed) {
+      throw StateError('VideoPlayerController is disposed');
+    }
+    if (!value.isInitialized || !isLiveStreamSupportAvailable()) {
+      return const platform_interface.VideoPlaybackWindow.unknown();
+    }
+    final platform_interface.VideoPlaybackWindow window = await _videoPlayerPlatform
+        .getPlaybackWindow(_playerId);
+    if (!_isDisposed) {
+      final Duration updatedDuration =
+          window.isLive ? (window.duration ?? Duration.zero) : value.duration;
+      value = value.copyWith(playbackWindow: window, duration: updatedDuration);
+    }
+    return window;
+  }
+
+  /// Seeks to [position] within the active playback or DVR window.
+  ///
+  /// Passing the [origin] snapshot captured when a scrub gesture started keeps
+  /// the target accurate if a dynamic DVR window shifts during scrubbing.
+  Future<void> seekInPlaybackWindow(
+    Duration position, {
+    platform_interface.VideoPlaybackWindow? origin,
+  }) async {
+    if (_isDisposedOrNotInitialized) {
+      return;
+    }
+    if (!isLiveStreamSupportAvailable()) {
+      await seekTo(position);
+      return;
+    }
+    await _videoPlayerPlatform.seekInPlaybackWindow(_playerId, position, origin: origin);
+    await _refreshPosition();
+  }
+
+  /// Jumps to the live edge default position when playing a dynamic live
+  /// stream.
+  Future<void> seekToLivePosition() async {
+    if (_isDisposedOrNotInitialized || !isLiveStreamSupportAvailable()) {
+      return;
+    }
+    await _videoPlayerPlatform.seekToLivePosition(_playerId);
+    await _refreshPosition();
+  }
+
+  /// Whether runtime Media3 playback engine controls (wake mode, audio offload,
+  /// scrubbing mode, frame-rate strategy, video disabling, and adaptive quality
+  /// limits) are supported on this platform.
+  bool isPlaybackControlSupportAvailable() {
+    return _videoPlayerPlatform.isPlaybackControlSupportAvailable();
+  }
+
+  /// Queries the actual runtime capabilities supported for this player given
+  /// the current device, OS version, view type, and active audio track.
+  ///
+  /// Throws a [StateError] if this controller has been disposed.
+  Future<platform_interface.VideoPlaybackCapabilities> getPlaybackCapabilities() async {
+    if (_isDisposed) {
+      throw StateError('VideoPlayerController is disposed');
+    }
+    if (!value.isInitialized || !isPlaybackControlSupportAvailable()) {
+      return const platform_interface.VideoPlaybackCapabilities.unsupported();
+    }
+    final platform_interface.VideoPlaybackCapabilities caps =
+        await _videoPlayerPlatform.getPlaybackCapabilities(_playerId);
+    if (!_isDisposed) {
+      value = value.copyWith(playbackCapabilities: caps);
+    }
+    return caps;
+  }
+
+  /// Updates ExoPlayer's wake/Wi-Fi lock mode at runtime.
+  ///
+  /// Throws a [StateError] if this controller is disposed or not initialized.
+  Future<void> setWakeMode(platform_interface.VideoWakeMode mode) async {
+    if (_isDisposedOrNotInitialized) {
+      throw StateError('VideoPlayerController is disposed or not initialized');
+    }
+    await _videoPlayerPlatform.setWakeMode(_playerId, mode);
+  }
+
+  /// Updates Media3 audio offload preferences at runtime.
+  ///
+  /// When [VideoAudioOffloadMode.required] is selected while an audio equalizer
+  /// is enabled, the equalizer is disabled and released to preserve mandatory
+  /// audio offload.
+  ///
+  /// Throws a [StateError] if this controller is disposed or not initialized.
+  Future<void> setAudioOffloadPreferences(
+    platform_interface.VideoAudioOffloadPreferences preferences,
+  ) async {
+    if (_isDisposedOrNotInitialized) {
+      throw StateError('VideoPlayerController is disposed or not initialized');
+    }
+    preferences.validate();
+    await _videoPlayerPlatform.setAudioOffloadPreferences(_playerId, preferences);
+  }
+
+  /// Sets whether playback automatically pauses when audio routing switches to
+  /// a noisy output (such as unplugging wired headphones).
+  ///
+  /// Throws a [StateError] if this controller is disposed or not initialized.
+  Future<void> setHandleAudioBecomingNoisy(bool enabled) async {
+    if (_isDisposedOrNotInitialized) {
+      throw StateError('VideoPlayerController is disposed or not initialized');
+    }
+    await _videoPlayerPlatform.setHandleAudioBecomingNoisy(_playerId, enabled);
+  }
+
+  /// Enables or disables video track decoding and rendering at runtime while
+  /// continuing audio playback.
+  ///
+  /// Throws a [StateError] if this controller is disposed or not initialized.
+  Future<void> setVideoTrackEnabled(bool enabled) async {
+    if (_isDisposedOrNotInitialized) {
+      throw StateError('VideoPlayerController is disposed or not initialized');
+    }
+    await _videoPlayerPlatform.setVideoTrackEnabled(_playerId, enabled);
+    if (!_isDisposed) {
+      value = value.copyWith(isVideoTrackEnabled: enabled);
+    }
+  }
+
+  /// Enables or disables Media3 scrubbing mode optimization during seek drags.
+  ///
+  /// Throws a [StateError] if this controller is disposed or not initialized.
+  Future<void> setScrubbingModeEnabled(bool enabled) async {
+    if (_isDisposedOrNotInitialized) {
+      throw StateError('VideoPlayerController is disposed or not initialized');
+    }
+    await _videoPlayerPlatform.setScrubbingModeEnabled(_playerId, enabled);
+  }
+
+  /// Updates Media3 scrubbing mode tuning parameters at runtime.
+  ///
+  /// Throws a [StateError] if this controller is disposed or not initialized.
+  Future<void> setScrubbingModeParameters(
+    platform_interface.VideoScrubbingParameters parameters,
+  ) async {
+    if (_isDisposedOrNotInitialized) {
+      throw StateError('VideoPlayerController is disposed or not initialized');
+    }
+    parameters.validate();
+    await _videoPlayerPlatform.setScrubbingModeParameters(_playerId, parameters);
+  }
+
+  /// Updates the display frame-rate matching strategy at runtime.
+  ///
+  /// On Android this requires [VideoViewType.platformView] on Android 11 (API
+  /// 30) or higher; check [VideoPlaybackCapabilities.supportsVideoChangeFrameRateStrategy].
+  ///
+  /// Throws a [StateError] if this controller is disposed or not initialized.
+  Future<void> setVideoChangeFrameRateStrategy(
+    platform_interface.VideoFrameRateStrategy strategy,
+  ) async {
+    if (_isDisposedOrNotInitialized) {
+      throw StateError('VideoPlayerController is disposed or not initialized');
+    }
+    await _videoPlayerPlatform.setVideoChangeFrameRateStrategy(_playerId, strategy);
+  }
+
+  /// Applies adaptive video and audio quality constraints (resolution, FPS,
+  /// bitrate, codec preference) at runtime via `DefaultTrackSelector`.
+  ///
+  /// Throws a [StateError] if this controller is disposed or not initialized.
+  Future<void> setQualityConstraints(
+    platform_interface.VideoQualityConstraints constraints,
+  ) async {
+    if (_isDisposedOrNotInitialized) {
+      throw StateError('VideoPlayerController is disposed or not initialized');
+    }
+    constraints.validate();
+    await _videoPlayerPlatform.setQualityConstraints(_playerId, constraints);
+  }
+
+  /// Clears adaptive quality and bitrate constraints applied via
+  /// [setQualityConstraints].
+  ///
+  /// Throws a [StateError] if this controller is disposed or not initialized.
+  Future<void> clearQualityConstraints() async {
+    if (_isDisposedOrNotInitialized) {
+      throw StateError('VideoPlayerController is disposed or not initialized');
+    }
+    await _videoPlayerPlatform.clearQualityConstraints(_playerId);
   }
 }
 
@@ -1279,7 +1840,12 @@ class VideoScrubber extends StatefulWidget {
   ///
   /// [controller] is the [VideoPlayerController] that will be controlled by
   /// this scrubber.
-  const VideoScrubber({super.key, required this.child, required this.controller});
+  const VideoScrubber({
+    super.key,
+    required this.child,
+    required this.controller,
+    this.enableScrubbingMode = false,
+  });
 
   /// The widget that will be displayed inside the gesture detector.
   final Widget child;
@@ -1287,53 +1853,162 @@ class VideoScrubber extends StatefulWidget {
   /// The [VideoPlayerController] that will be controlled by this scrubber.
   final VideoPlayerController controller;
 
+  /// Whether to enable native Media3 scrubbing mode optimization while
+  /// dragging when supported by the platform.
+  final bool enableScrubbingMode;
+
   @override
   State<VideoScrubber> createState() => _VideoScrubberState();
 }
 
 class _VideoScrubberState extends State<VideoScrubber> {
   bool _controllerWasPlaying = false;
+  platform_interface.VideoPlaybackWindow? _dragOriginWindow;
+  bool _seekInFlight = false;
+  ({Duration position, bool isLive, platform_interface.VideoPlaybackWindow? origin})?
+      _pendingSeek;
+  Duration? _lastTargetPosition;
+  Duration? _lastWindowDuration;
+  bool _scrubbingModeActivated = false;
 
   VideoPlayerController get controller => widget.controller;
 
   @override
-  Widget build(BuildContext context) {
-    void seekToRelativePosition(Offset globalPosition) {
-      final box = context.findRenderObject()! as RenderBox;
-      final Offset tapPos = box.globalToLocal(globalPosition);
-      final double relative = tapPos.dx / box.size.width;
-      final Duration position = controller.value.duration * relative;
-      controller.seekTo(position);
+  void dispose() {
+    if (_scrubbingModeActivated &&
+        controller.value.isInitialized &&
+        controller.isPlaybackControlSupportAvailable()) {
+      unawaited(controller.setScrubbingModeEnabled(false));
     }
+    super.dispose();
+  }
 
+  ({Duration position, bool isLive, Duration windowDuration, platform_interface.VideoPlaybackWindow? origin})?
+  _resolveTarget(
+    Offset globalPosition, {
+    platform_interface.VideoPlaybackWindow? origin,
+  }) {
+    if (!controller.value.isSeekable) {
+      return null;
+    }
+    final box = context.findRenderObject()! as RenderBox;
+    if (box.size.width <= 0) {
+      return null;
+    }
+    final Offset tapPos = box.globalToLocal(globalPosition);
+    final double relative = (tapPos.dx / box.size.width).clamp(0.0, 1.0);
+    final Duration windowDuration =
+        origin?.duration ?? controller.value.playbackWindow.duration ?? controller.value.duration;
+    if (windowDuration <= Duration.zero) {
+      return null;
+    }
+    return (
+      position: windowDuration * relative,
+      isLive: controller.value.isLive,
+      windowDuration: windowDuration,
+      origin: origin,
+    );
+  }
+
+  void _enqueueSeek(
+    Offset globalPosition, {
+    platform_interface.VideoPlaybackWindow? origin,
+  }) {
+    final target = _resolveTarget(globalPosition, origin: origin);
+    if (target == null) {
+      return;
+    }
+    _lastTargetPosition = target.position;
+    _lastWindowDuration = target.windowDuration;
+    _pendingSeek = (
+      position: target.position,
+      isLive: target.isLive,
+      origin: target.origin,
+    );
+    if (!_seekInFlight) {
+      unawaited(_drainSeekQueue());
+    }
+  }
+
+  Future<void> _drainSeekQueue() async {
+    if (_seekInFlight) {
+      return;
+    }
+    _seekInFlight = true;
+    try {
+      while (_pendingSeek != null) {
+        final next = _pendingSeek!;
+        _pendingSeek = null;
+        if (next.isLive) {
+          await controller.seekInPlaybackWindow(next.position, origin: next.origin);
+        } else {
+          await controller.seekTo(next.position);
+        }
+      }
+    } finally {
+      _seekInFlight = false;
+    }
+  }
+
+  void _endScrubbingMode() {
+    if (_scrubbingModeActivated) {
+      _scrubbingModeActivated = false;
+      if (controller.value.isInitialized && controller.isPlaybackControlSupportAvailable()) {
+        unawaited(controller.setScrubbingModeEnabled(false));
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       child: widget.child,
       onHorizontalDragStart: (DragStartDetails details) {
-        if (!controller.value.isInitialized) {
+        if (!controller.value.isInitialized || !controller.value.isSeekable) {
           return;
         }
+        _dragOriginWindow = controller.value.playbackWindow;
         _controllerWasPlaying = controller.value.isPlaying;
+        _lastTargetPosition = null;
+        _lastWindowDuration = null;
+        if (widget.enableScrubbingMode && controller.isPlaybackControlSupportAvailable()) {
+          _scrubbingModeActivated = true;
+          unawaited(controller.setScrubbingModeEnabled(true));
+        }
         if (_controllerWasPlaying) {
           controller.pause();
         }
       },
       onHorizontalDragUpdate: (DragUpdateDetails details) {
-        if (!controller.value.isInitialized) {
+        if (!controller.value.isInitialized || !controller.value.isSeekable) {
           return;
         }
-        seekToRelativePosition(details.globalPosition);
+        _enqueueSeek(details.globalPosition, origin: _dragOriginWindow);
       },
       onHorizontalDragEnd: (DragEndDetails details) {
-        if (_controllerWasPlaying && controller.value.position != controller.value.duration) {
+        _dragOriginWindow = null;
+        _endScrubbingMode();
+        final Duration target = _lastTargetPosition ?? controller.value.position;
+        final Duration total = _lastWindowDuration ?? controller.value.duration;
+        final bool draggedToEnd = !controller.value.isLive && target == total;
+        if (_controllerWasPlaying && (controller.value.isLive || !draggedToEnd)) {
+          controller.play();
+        }
+      },
+      onHorizontalDragCancel: () {
+        _dragOriginWindow = null;
+        _endScrubbingMode();
+        if (_controllerWasPlaying &&
+            (controller.value.isLive || controller.value.position != controller.value.duration)) {
           controller.play();
         }
       },
       onTapDown: (TapDownDetails details) {
-        if (!controller.value.isInitialized) {
+        if (!controller.value.isInitialized || !controller.value.isSeekable) {
           return;
         }
-        seekToRelativePosition(details.globalPosition);
+        _enqueueSeek(details.globalPosition, origin: controller.value.playbackWindow);
       },
     );
   }
@@ -1359,6 +2034,7 @@ class VideoProgressIndicator extends StatefulWidget {
     this.colors = const VideoProgressColors(),
     required this.allowScrubbing,
     this.padding = const EdgeInsets.only(top: 5.0),
+    this.enableScrubbingMode = false,
   });
 
   /// The [VideoPlayerController] that actually associates a video with this
@@ -1381,6 +2057,10 @@ class VideoProgressIndicator extends StatefulWidget {
   ///
   /// Defaults to `top: 5.0`.
   final EdgeInsets padding;
+
+  /// Whether dragging enables Media3 scrubbing mode when [allowScrubbing] is
+  /// true.
+  final bool enableScrubbingMode;
 
   @override
   State<VideoProgressIndicator> createState() => _VideoProgressIndicatorState();
@@ -1416,12 +2096,15 @@ class _VideoProgressIndicatorState extends State<VideoProgressIndicator> {
       final int duration = controller.value.duration.inMilliseconds;
       final int position = controller.value.position.inMilliseconds;
 
-      final double maxBuffering = duration == 0.0
+      final double maxBuffering = duration <= 0
           ? 0.0
-          : controller.value.buffered
-                    .map((platform_interface.DurationRange range) => range.end.inMilliseconds)
-                    .fold(0, math.max) /
-                duration;
+          : (controller.value.buffered
+                        .map((platform_interface.DurationRange range) => range.end.inMilliseconds)
+                        .fold(0, math.max) /
+                    duration)
+                .clamp(0.0, 1.0);
+      final double playedFraction =
+          duration <= 0 ? 0.0 : (position / duration).clamp(0.0, 1.0);
       progressIndicator = Stack(
         fit: StackFit.passthrough,
         children: <Widget>[
@@ -1431,7 +2114,7 @@ class _VideoProgressIndicatorState extends State<VideoProgressIndicator> {
             backgroundColor: colors.backgroundColor,
           ),
           LinearProgressIndicator(
-            value: duration == 0.0 ? 0.0 : position / duration,
+            value: playedFraction,
             valueColor: AlwaysStoppedAnimation<Color>(colors.playedColor),
             backgroundColor: Colors.transparent,
           ),
@@ -1448,7 +2131,11 @@ class _VideoProgressIndicatorState extends State<VideoProgressIndicator> {
       child: progressIndicator,
     );
     if (widget.allowScrubbing) {
-      return VideoScrubber(controller: controller, child: paddedProgressIndicator);
+      return VideoScrubber(
+        controller: controller,
+        enableScrubbingMode: widget.enableScrubbingMode,
+        child: paddedProgressIndicator,
+      );
     } else {
       return paddedProgressIndicator;
     }

@@ -8,6 +8,7 @@
 // ignore_for_file: library_private_types_in_public_api, public_member_api_docs
 
 // #docregion basic-example
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 

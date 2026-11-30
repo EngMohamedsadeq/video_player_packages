@@ -115,8 +115,7 @@ class VideoPlayerPlugin
 
     val id = nextPlayerIdentifier++
     val streamInstance = id.toString()
-    val playerOptions = VideoPlayerOptions(sharedOptions)
-    playerOptions.backBufferDurationMs = options.backBufferDurationMs
+    val playerOptions = buildPlayerOptions(options)
 
     val videoPlayer: VideoPlayer =
         createPlatformViewPlayer(
@@ -138,8 +137,7 @@ class VideoPlayerPlugin
     val id = nextPlayerIdentifier++
     val streamInstance = id.toString()
     val handle = flutterState.textureRegistry.createSurfaceProducer()
-    val playerOptions = VideoPlayerOptions(sharedOptions)
-    playerOptions.backBufferDurationMs = options.backBufferDurationMs
+    val playerOptions = buildPlayerOptions(options)
 
     val videoPlayer: VideoPlayer =
         createTexturePlayer(
@@ -153,12 +151,27 @@ class VideoPlayerPlugin
     return TexturePlayerIds(id, handle.id())
   }
 
+  private fun buildPlayerOptions(options: CreationOptions): VideoPlayerOptions {
+    return VideoPlayerOptions(sharedOptions).apply {
+      backBufferDurationMs = options.backBufferDurationMs
+      decoderOptions = options.decoderOptions
+      bufferOptions = options.bufferOptions
+      networkOptions = options.networkOptions
+      audioOffloadPreferences = options.audioOffloadPreferences
+      wakeMode = options.wakeMode
+      handleAudioBecomingNoisy = options.handleAudioBecomingNoisy
+      scrubbingParameters = options.scrubbingParameters
+      videoFrameRateStrategy = options.videoFrameRateStrategy
+      qualityConstraints = options.qualityConstraints
+    }
+  }
+
   private fun videoAssetWithOptions(options: CreationOptions): VideoAsset {
     val uri = options.uri
     if (uri.startsWith("asset:")) {
       return VideoAsset.fromAssetUrl(uri)
     } else if (uri.startsWith("rtsp:")) {
-      return VideoAsset.fromRtspUrl(uri)
+      return VideoAsset.fromRtspUrl(uri, options.networkOptions)
     } else {
       val streamingFormat =
           when (options.formatHint) {
@@ -167,7 +180,8 @@ class VideoPlayerPlugin
             PlatformVideoFormat.HLS -> VideoAsset.StreamingFormat.HTTP_LIVE
             null -> VideoAsset.StreamingFormat.UNKNOWN
           }
-      return VideoAsset.fromRemoteUrl(uri, streamingFormat, options.httpHeaders, options.userAgent)
+      return VideoAsset.fromRemoteUrl(
+          uri, streamingFormat, options.httpHeaders, options.userAgent, options.networkOptions)
     }
   }
 

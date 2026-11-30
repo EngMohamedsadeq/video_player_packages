@@ -6,6 +6,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -133,6 +134,86 @@ class FakeController extends ValueNotifier<VideoPlayerValue> implements VideoPla
     // Return true for testing purposes
     return true;
   }
+
+  @override
+  bool isSubtitleTrackSupportAvailable() => false;
+
+  @override
+  Future<List<VideoSubtitleTrack>> getSubtitleTracks() async => <VideoSubtitleTrack>[];
+
+  @override
+  Future<void> selectSubtitleTrack(VideoSubtitleTrack? track) async {}
+
+  @override
+  Future<void> disableSubtitleTracks() async {}
+
+  @override
+  bool isEqualizerSupportAvailable() => false;
+
+  @override
+  Future<VideoEqualizerState> getEqualizerState() async =>
+      const VideoEqualizerState.unsupported();
+
+  @override
+  Future<void> setEqualizerEnabled(bool enabled) async {}
+
+  @override
+  Future<void> setEqualizerPreset(int presetIndex) async {}
+
+  @override
+  Future<void> setEqualizerBandLevel(int bandIndex, int levelMillibels) async {}
+
+  @override
+  Future<void> setEqualizerBandLevels(List<int> levelsMillibels) async {}
+
+  @override
+  Future<void> resetEqualizer() async {}
+
+  @override
+  bool isLiveStreamSupportAvailable() => false;
+
+  @override
+  Future<VideoPlaybackWindow> getPlaybackWindow() async => const VideoPlaybackWindow.unknown();
+
+  @override
+  Future<void> seekInPlaybackWindow(Duration position, {VideoPlaybackWindow? origin}) async {}
+
+  @override
+  Future<void> seekToLivePosition() async {}
+
+  @override
+  bool isPlaybackControlSupportAvailable() => false;
+
+  @override
+  Future<VideoPlaybackCapabilities> getPlaybackCapabilities() async =>
+      const VideoPlaybackCapabilities.unsupported();
+
+  @override
+  Future<void> setWakeMode(VideoWakeMode mode) async {}
+
+  @override
+  Future<void> setAudioOffloadPreferences(VideoAudioOffloadPreferences preferences) async {}
+
+  @override
+  Future<void> setHandleAudioBecomingNoisy(bool enabled) async {}
+
+  @override
+  Future<void> setVideoTrackEnabled(bool enabled) async {}
+
+  @override
+  Future<void> setScrubbingModeEnabled(bool enabled) async {}
+
+  @override
+  Future<void> setScrubbingModeParameters(VideoScrubbingParameters parameters) async {}
+
+  @override
+  Future<void> setVideoChangeFrameRateStrategy(VideoFrameRateStrategy strategy) async {}
+
+  @override
+  Future<void> setQualityConstraints(VideoQualityConstraints constraints) async {}
+
+  @override
+  Future<void> clearQualityConstraints() async {}
 
   String? selectedAudioTrackId;
 }
@@ -2057,6 +2138,200 @@ void main() {
       expect(fakeVideoPlayerPlatform.calls, isNot(contains('selectVideoTrack')));
     });
   });
+
+  group('extended controls, equalizer, subtitles, and live window', () {
+    test('setEqualizerEnabled updates value in a single call and is safe if disposed mid-flight', () async {
+      fakeVideoPlayerPlatform.equalizerSupportAvailable = true;
+      fakeVideoPlayerPlatform.equalizerUpdateGate = Completer<void>();
+      final controller = VideoPlayerController.networkUrl(_localhostUri);
+      await controller.initialize();
+
+      final Future<void> pendingEnable = controller.setEqualizerEnabled(true);
+      await controller.dispose();
+      fakeVideoPlayerPlatform.equalizerUpdateGate!.complete();
+      await expectLater(pendingEnable, completes);
+      expect(fakeVideoPlayerPlatform.calls.where((c) => c == 'getEqualizerState'), isEmpty);
+    });
+
+    test('playbackWindowChanged clears stale duration when live duration becomes null', () async {
+      fakeVideoPlayerPlatform.liveStreamSupportAvailable = true;
+      final controller = VideoPlayerController.networkUrl(_localhostUri);
+      addTearDown(controller.dispose);
+      await controller.initialize();
+
+      final StreamController<VideoEvent> events =
+          fakeVideoPlayerPlatform.streams[controller.playerId]!;
+
+      events.add(
+        VideoEvent(
+          eventType: VideoEventType.playbackWindowChanged,
+          playbackWindow: const VideoPlaybackWindow(
+            isKnown: true,
+            streamType: VideoStreamType.liveDvr,
+            isLive: true,
+            isDynamic: true,
+            isSeekable: true,
+            isDvrSupported: true,
+            canSeekToLive: true,
+            duration: Duration(minutes: 5),
+            defaultPosition: Duration(minutes: 5),
+          ),
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(controller.value.duration, const Duration(minutes: 5));
+
+      events.add(
+        VideoEvent(
+          eventType: VideoEventType.playbackWindowChanged,
+          playbackWindow: const VideoPlaybackWindow(
+            isKnown: true,
+            streamType: VideoStreamType.live,
+            isLive: true,
+            isDynamic: true,
+            isSeekable: false,
+            isDvrSupported: false,
+            canSeekToLive: true,
+            duration: null,
+          ),
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(controller.value.duration, Duration.zero);
+    });
+
+    test('VideoPlaybackWindow.liveOffsetFor advances with elapsed dynamic time', () {
+      final t0 = DateTime.utc(2026, 1, 1, 12, 0, 0);
+      final window = VideoPlaybackWindow(
+        isKnown: true,
+        streamType: VideoStreamType.liveDvr,
+        isLive: true,
+        isDynamic: true,
+        isSeekable: true,
+        isDvrSupported: true,
+        canSeekToLive: true,
+        nativeLiveOffset: const Duration(seconds: 6),
+        capturedPosition: const Duration(seconds: 40),
+        observedAt: t0,
+      );
+
+      // Paused for 3 seconds: live offset increases from 6s to 9s.
+      expect(
+        window.liveOffsetFor(
+          const Duration(seconds: 40),
+          now: t0.add(const Duration(seconds: 3)),
+        ),
+        const Duration(seconds: 9),
+      );
+    });
+
+    testWidgets('VideoSubtitleView ignores position-only updates and renders advanced formatting', (
+      WidgetTester tester,
+    ) async {
+      final controller = FakeController.value(
+        const VideoPlayerValue(
+          duration: Duration(seconds: 10),
+          isInitialized: true,
+          subtitleCues: <VideoSubtitleCue>[
+            VideoSubtitleCue(
+              text: '漢\n字',
+              spans: <VideoSubtitleSpan>[
+                VideoSubtitleSpan(
+                  start: 0,
+                  end: 1,
+                  rubyText: 'かん',
+                  rubyPosition: VideoSubtitleAnnotationPosition.before,
+                  emphasisShape: VideoSubtitleEmphasisShape.none,
+                  emphasisFill: VideoSubtitleEmphasisFill.filled,
+                ),
+              ],
+              multiRowAlignment: VideoSubtitleAlignment.opposite,
+            ),
+          ],
+        ),
+      );
+      addTearDown(controller.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: SizedBox(
+            width: 320,
+            height: 180,
+            child: VideoSubtitleView(controller),
+          ),
+        ),
+      );
+      expect(find.byType(VideoSubtitleView), findsOneWidget);
+
+      // Updating position without changing subtitleCues must not throw or rebuild with different cues.
+      controller.value = controller.value.copyWith(position: const Duration(seconds: 2));
+      await tester.pump();
+      expect(find.textContaining('かん'), findsOneWidget);
+    });
+
+    testWidgets('VideoScrubber toggles Media3 scrubbing mode when enabled', (
+      WidgetTester tester,
+    ) async {
+      fakeVideoPlayerPlatform.playbackControlSupportAvailable = true;
+      final controller = VideoPlayerController.networkUrl(_localhostUri);
+      await controller.initialize();
+
+      final widget = VideoProgressIndicator(
+        controller,
+        allowScrubbing: true,
+        enableScrubbingMode: true,
+      );
+      await tester.pumpWidget(Directionality(textDirection: TextDirection.ltr, child: widget));
+
+      final Rect rect = tester.getRect(find.byWidget(widget));
+      await tester.dragFrom(rect.center, const Offset(10.0, 0.0));
+      await tester.pumpAndSettle();
+
+      expect(fakeVideoPlayerPlatform.calls, contains('setScrubbingModeEnabled'));
+      await tester.runAsync(controller.dispose);
+    });
+
+    test('VideoPlayerController forwards runtime engine controls and capability query', () async {
+      fakeVideoPlayerPlatform.playbackControlSupportAvailable = true;
+      fakeVideoPlayerPlatform.nextCapabilities = const VideoPlaybackCapabilities(
+        supportsDecoderConfiguration: true,
+        supportsAudioOffload: true,
+        isCurrentAudioTrackOffloadSupported: true,
+        isAudioOffloadGaplessSupported: true,
+        isAudioOffloadSpeedChangeSupported: false,
+        supportsWakeMode: true,
+        supportsVideoTrackDisabling: true,
+        supportsScrubbingMode: true,
+        supportsVideoChangeFrameRateStrategy: true,
+        supportsHandleAudioBecomingNoisy: true,
+        supportsBufferingConfiguration: true,
+        supportsNetworkRetryConfiguration: true,
+        supportsQualityConstraints: true,
+      );
+      final controller = VideoPlayerController.networkUrl(_localhostUri);
+      addTearDown(controller.dispose);
+      await controller.initialize();
+
+      final VideoPlaybackCapabilities caps = await controller.getPlaybackCapabilities();
+      expect(caps.supportsAudioOffload, isTrue);
+      expect(controller.value.playbackCapabilities, caps);
+
+      await controller.setWakeMode(VideoWakeMode.network);
+      await controller.setAudioOffloadPreferences(
+        const VideoAudioOffloadPreferences(mode: VideoAudioOffloadMode.enabled),
+      );
+      await controller.setHandleAudioBecomingNoisy(true);
+      await controller.setVideoTrackEnabled(false);
+      expect(controller.value.isVideoTrackEnabled, isFalse);
+
+      const constraints = VideoQualityConstraints(maxWidth: 1280, maxHeight: 720);
+      await controller.setQualityConstraints(constraints);
+      expect(fakeVideoPlayerPlatform.lastQualityConstraints, constraints);
+
+      await controller.clearQualityConstraints();
+      expect(fakeVideoPlayerPlatform.lastQualityConstraints, isNull);
+    });
+  });
 }
 
 class FakeVideoPlayerPlatform extends VideoPlayerPlatform {
@@ -2261,4 +2536,148 @@ class FakeVideoPlayerPlatform extends VideoPlayerPlatform {
   }
 
   final Map<int, String> selectedAudioTrackIds = <int, String>{};
+
+  bool playbackControlSupportAvailable = false;
+  bool equalizerSupportAvailable = false;
+  bool liveStreamSupportAvailable = false;
+  bool subtitleSupportAvailable = false;
+  Completer<void>? equalizerUpdateGate;
+  VideoEqualizerState nextEqualizerState = const VideoEqualizerState(
+    isSupported: true,
+    hasControl: true,
+    isEnabled: false,
+    audioSessionId: 10,
+    minLevelMillibels: -1500,
+    maxLevelMillibels: 1500,
+    bands: <VideoEqualizerBand>[
+      VideoEqualizerBand(
+        index: 0,
+        centerFrequencyMillihertz: 60000,
+        minFrequencyMillihertz: 30000,
+        maxFrequencyMillihertz: 120000,
+        levelMillibels: 0,
+      ),
+    ],
+    presets: <VideoEqualizerPreset>[VideoEqualizerPreset(index: 0, name: 'Normal')],
+  );
+  VideoPlaybackCapabilities nextCapabilities = const VideoPlaybackCapabilities.unsupported();
+  VideoPlaybackWindow nextPlaybackWindow = const VideoPlaybackWindow.unknown();
+  VideoQualityConstraints? lastQualityConstraints;
+
+  @override
+  bool isEqualizerSupportAvailable() => equalizerSupportAvailable;
+
+  @override
+  Future<VideoEqualizerState> getEqualizerState(int playerId) async {
+    calls.add('getEqualizerState');
+    return nextEqualizerState;
+  }
+
+  @override
+  Future<VideoEqualizerState> setEqualizerEnabled(int playerId, bool enabled) async {
+    calls.add('setEqualizerEnabled');
+    await equalizerUpdateGate?.future;
+    nextEqualizerState = nextEqualizerState.copyWith(isEnabled: enabled);
+    return nextEqualizerState;
+  }
+
+  @override
+  Future<VideoEqualizerState> setEqualizerBandLevel(
+    int playerId,
+    int bandIndex,
+    int levelMillibels,
+  ) async {
+    calls.add('setEqualizerBandLevel');
+    await equalizerUpdateGate?.future;
+    return nextEqualizerState;
+  }
+
+  @override
+  Future<VideoEqualizerState> resetEqualizer(int playerId) async {
+    calls.add('resetEqualizer');
+    await equalizerUpdateGate?.future;
+    return nextEqualizerState;
+  }
+
+  @override
+  bool isLiveStreamSupportAvailable() => liveStreamSupportAvailable;
+
+  @override
+  Future<VideoPlaybackWindow> getPlaybackWindow(int playerId) async {
+    calls.add('getPlaybackWindow');
+    return nextPlaybackWindow;
+  }
+
+  @override
+  Future<void> seekInPlaybackWindow(
+    int playerId,
+    Duration position, {
+    VideoPlaybackWindow? origin,
+  }) async {
+    calls.add('seekInPlaybackWindow');
+    await seekCompleter?.future;
+    _positions[playerId] = position;
+  }
+
+  @override
+  bool isSubtitleTrackSupportAvailable() => subtitleSupportAvailable;
+
+  @override
+  bool isPlaybackControlSupportAvailable() => playbackControlSupportAvailable;
+
+  @override
+  Future<VideoPlaybackCapabilities> getPlaybackCapabilities(int playerId) async {
+    calls.add('getPlaybackCapabilities');
+    return nextCapabilities;
+  }
+
+  @override
+  Future<void> setWakeMode(int playerId, VideoWakeMode mode) async {
+    calls.add('setWakeMode');
+  }
+
+  @override
+  Future<void> setAudioOffloadPreferences(
+    int playerId,
+    VideoAudioOffloadPreferences preferences,
+  ) async {
+    calls.add('setAudioOffloadPreferences');
+  }
+
+  @override
+  Future<void> setHandleAudioBecomingNoisy(int playerId, bool enabled) async {
+    calls.add('setHandleAudioBecomingNoisy');
+  }
+
+  @override
+  Future<void> setVideoTrackEnabled(int playerId, bool enabled) async {
+    calls.add('setVideoTrackEnabled');
+  }
+
+  @override
+  Future<void> setScrubbingModeEnabled(int playerId, bool enabled) async {
+    calls.add('setScrubbingModeEnabled');
+  }
+
+  @override
+  Future<void> setScrubbingModeParameters(int playerId, VideoScrubbingParameters parameters) async {
+    calls.add('setScrubbingModeParameters');
+  }
+
+  @override
+  Future<void> setVideoChangeFrameRateStrategy(int playerId, VideoFrameRateStrategy strategy) async {
+    calls.add('setVideoChangeFrameRateStrategy');
+  }
+
+  @override
+  Future<void> setQualityConstraints(int playerId, VideoQualityConstraints constraints) async {
+    calls.add('setQualityConstraints');
+    lastQualityConstraints = constraints;
+  }
+
+  @override
+  Future<void> clearQualityConstraints(int playerId) async {
+    calls.add('clearQualityConstraints');
+    lastQualityConstraints = null;
+  }
 }

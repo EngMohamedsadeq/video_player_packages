@@ -146,3 +146,126 @@ You can set the video view type of your controller (instance of `VideoPlayerCont
 If set to `VideoViewType.platformView`, platform views will be used instead of texture view on supported platforms.
 
 The relative performance of the different view types may vary by platform, and on some platforms the use of platform views may have correctness issues in certain circumstances due to limitations of Flutter's platform view system.
+
+### Audio Equalizer (Android)
+
+Check platform support with `controller.isEqualizerSupportAvailable()`, then load or mutate equalizer settings (the native Android `Equalizer` effect is allocated lazily only when inspected or enabled, and released immediately when disabled):
+
+```dart
+if (controller.isEqualizerSupportAvailable()) {
+  final eq = await controller.getEqualizerState();
+  if (eq.isAvailable) {
+    await controller.setEqualizerEnabled(true);
+    if (eq.presets.isNotEmpty) {
+      await controller.setEqualizerPreset(eq.presets.first.index);
+    }
+    // Or adjust an individual band in millibels:
+    await controller.setEqualizerBandLevel(0, 300); // +3.0 dB
+  }
+}
+```
+
+### Engine Configuration & Runtime Controls (Android Media3)
+
+Some Media3 options apply only when creating the `VideoPlayerController` (`VideoPlayerOptions`), while others can also be updated at runtime:
+
+- **Creation-time options (`VideoPlayerOptions`)**:
+  - `decoderOptions` (`VideoDecoderOptions`): `auto`, `preferHardware`, `preferSoftware`, `hardwareOnly`, `softwareOnly`, and `enableDecoderFallback`. Note: No external FFmpeg/AV1 extension decoders are bundled; `softwareOnly` can fail on DRM or hardware-only formats.
+  - `bufferOptions` (`VideoBufferOptions`): separate RAM thresholds for `streamingBuffer` vs `localBuffer` (`VideoBufferDurations`), `targetBufferBytes`, `prioritizeTimeOverSizeThresholdsForStreaming`, `prioritizeTimeOverSizeThresholdsForLocalPlayback`, `backBufferDurationMs`, and `retainBackBufferFromKeyframe`.
+  - `networkOptions` (`VideoNetworkOptions`): `connectTimeout`, `readTimeout`, `rtspTimeout`, `forceRtspTcp`, `minimumLoadableRetryCount`, `initialRetryDelay`, `maxRetryDelay`, and `initialBitrateEstimate`.
+- **Creation-time + runtime controls (`VideoPlayerController`)**:
+  - `setWakeMode(VideoWakeMode)` (`none`, `local`, `network`; uses `WAKE_LOCK` permission).
+  - `setAudioOffloadPreferences(VideoAudioOffloadPreferences)` (Android 10+ / API 29+; `enabled` pauses offload while Equalizer is active and restores it on disable, while `required` blocks enabling the Equalizer).
+  - `setHandleAudioBecomingNoisy(bool)`.
+  - `setScrubbingModeEnabled(bool)` and `setScrubbingModeParameters(VideoScrubbingParameters)`, plus `VideoProgressIndicator(..., enableScrubbingMode: true)`.
+  - `setVideoChangeFrameRateStrategy(VideoFrameRateStrategy)` (effective only on `VideoViewType.platformView` on Android 11+ / API 30+).
+  - `setVideoTrackEnabled(bool)` (disables/re-enables video decoding while keeping audio active).
+  - `setQualityConstraints(VideoQualityConstraints)` & `clearQualityConstraints()` (filters adaptive variants on HLS/DASH/SmoothStreaming or multi-track containers; single-track progressive files ignore caps when `exceedVideoConstraintsIfNecessary` is true).
+- **Runtime capability detection**:
+  - `controller.isPlaybackControlSupportAvailable()` and `await controller.getPlaybackCapabilities()` (`controller.value.playbackCapabilities`).
+
+```dart
+final controller = VideoPlayerController.networkUrl(
+  Uri.parse('https://example.com/stream.m3u8'),
+  viewType: VideoViewType.platformView,
+  videoPlayerOptions: VideoPlayerOptions(
+    decoderOptions: const VideoDecoderOptions(
+      decoderMode: VideoDecoderMode.preferHardware,
+      enableDecoderFallback: true,
+    ),
+    bufferOptions: const VideoBufferOptions(
+      streamingBuffer: VideoBufferDurations(
+        minBufferMs: 15000,
+        maxBufferMs: 45000,
+        bufferForPlaybackMs: 1500,
+        bufferForPlaybackAfterRebufferMs: 3000,
+      ),
+    ),
+    networkOptions: const VideoNetworkOptions(
+      connectTimeout: Duration(seconds: 8),
+      readTimeout: Duration(seconds: 12),
+      minimumLoadableRetryCount: 4,
+    ),
+    qualityConstraints: const VideoQualityConstraints(
+      maxWidth: 1280,
+      maxHeight: 720,
+      maxVideoBitrate: 3000000,
+    ),
+  ),
+);
+```
+
+### Embedded Subtitles (Android)
+
+Discover and select embedded subtitle tracks (including text formats and bitmap formats such as PGS, DVB, and VobSub), while keeping external `closedCaptionFile` / `ClosedCaption` support independent:
+
+```dart
+if (controller.isSubtitleTrackSupportAvailable()) {
+  final tracks = await controller.getSubtitleTracks();
+  if (tracks.isNotEmpty) {
+    await controller.selectSubtitleTrack(tracks.first);
+  }
+  // Disable embedded subtitles:
+  // await controller.disableSubtitleTracks();
+}
+```
+
+Render synchronized cues (with inline styling spans, positioning, and bitmap overlays) using `VideoSubtitleView`:
+
+```dart
+Stack(
+  children: <Widget>[
+    VideoPlayer(controller),
+    VideoSubtitleView(controller),
+  ],
+)
+```
+
+### Live Streaming & DVR (Android)
+
+Inspect live stream classification, seekability, and dynamic DVR bounds via `controller.value.playbackWindow` (or `controller.value.streamType`, `isLive`, `isDvrSupported`, `isSeekable`, `canSeekToLive`, `dvrRange`, `liveOffset`):
+
+```dart
+final window = controller.value.playbackWindow;
+switch (window.streamType) {
+  case VideoStreamType.standard:
+    // Regular on-demand video.
+    break;
+  case VideoStreamType.live:
+    // Live stream without DVR seeking.
+    break;
+  case VideoStreamType.liveDvr:
+    // Live stream with seekable DVR window (0 .. window.duration).
+    final origin = controller.value.playbackWindow;
+    await controller.seekInPlaybackWindow(
+      const Duration(seconds: 30),
+      origin: origin,
+    );
+    if (controller.value.canSeekToLive) {
+      await controller.seekToLivePosition();
+    }
+    break;
+  case VideoStreamType.unknown:
+    break;
+}
+```

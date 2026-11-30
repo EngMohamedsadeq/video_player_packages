@@ -50,6 +50,28 @@ void main() {
     expect(initialInstance.isVideoTrackSupportAvailable(), false);
   });
 
+  test('default implementations of extended support checks return false', () {
+    expect(initialInstance.isSubtitleTrackSupportAvailable(), false);
+    expect(initialInstance.isEqualizerSupportAvailable(), false);
+    expect(initialInstance.isLiveStreamSupportAvailable(), false);
+    expect(initialInstance.isPlaybackControlSupportAvailable(), false);
+  });
+
+  test('default implementations of extended operations throw unimplemented', () async {
+    await expectLater(() => initialInstance.getSubtitleTracks(1), throwsUnimplementedError);
+    await expectLater(() => initialInstance.getEqualizerState(1), throwsUnimplementedError);
+    await expectLater(() => initialInstance.getPlaybackWindow(1), throwsUnimplementedError);
+    await expectLater(() => initialInstance.getPlaybackCapabilities(1), throwsUnimplementedError);
+    await expectLater(
+      () => initialInstance.setWakeMode(1, VideoWakeMode.local),
+      throwsUnimplementedError,
+    );
+    await expectLater(
+      () => initialInstance.setQualityConstraints(1, const VideoQualityConstraints.unconstrained()),
+      throwsUnimplementedError,
+    );
+  });
+
   group('VideoTrack', () {
     test('constructor creates instance with required fields', () {
       const track = VideoTrack(id: 'track_1', isSelected: true);

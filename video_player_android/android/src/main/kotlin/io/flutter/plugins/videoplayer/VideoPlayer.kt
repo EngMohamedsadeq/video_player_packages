@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 package io.flutter.plugins.videoplayer
 
+import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import androidx.annotation.OptIn
@@ -31,12 +32,14 @@ internal abstract class VideoPlayer
 // Keeping behavior as-is and addressing the warning could cause a regression:
 // https://github.com/flutter/packages/pull/10193
 @Suppress("this-escape")
+@JvmOverloads
 constructor(
     protected val videoPlayerEvents: VideoPlayerCallbacks,
     mediaItem: MediaItem,
     options: VideoPlayerOptions,
     protected val surfaceProducer: SurfaceProducer?,
-    exoPlayerProvider: () -> ExoPlayer
+    exoPlayerProvider: () -> ExoPlayer,
+    appContext: Context? = null,
 ) : VideoPlayerInstanceApi {
   private var disposeHandler: (() -> Unit)? = null
   private var exoPlayerEventListener: ExoPlayerEventListener?
@@ -44,15 +47,25 @@ constructor(
 
   private val mainHandler = Handler(Looper.getMainLooper())
   private var isDisposed = false
+  private val playbackExtensions =
+      PlaybackExtensionsController(
+          exoPlayer,
+          options,
+          appContext,
+          isTextureView = surfaceProducer != null,
+          videoPlayerEvents,
+      )
 
   // TODO: Migrate to stable API, see https://github.com/flutter/flutter/issues/147039.
   init {
     exoPlayer.setMediaItem(mediaItem)
     exoPlayer.prepare()
     val listener = createExoPlayerEventListener(exoPlayer, surfaceProducer)
+    listener.extensionsListener = playbackExtensions
     exoPlayerEventListener = listener
     exoPlayer.addListener(listener)
     setAudioAttributes(exoPlayer, options.mixWithOthers)
+    playbackExtensions.attach()
   }
 
   fun setDisposeHandler(handler: (() -> Unit)?) {
@@ -165,10 +178,16 @@ constructor(
     // Get the track group and create a selection override
     val trackGroup = group.mediaTrackGroup
     val override = TrackSelectionOverride(trackGroup, trackIndex.toInt())
+    val alreadySelected =
+        !exoPlayer.trackSelectionParameters.disabledTrackTypes.contains(C.TRACK_TYPE_AUDIO) &&
+            group.isTrackSelected(trackIndex.toInt())
 
     // Apply the track selection override
     trackSelector.setParameters(
         trackSelector.buildUponParameters().setOverrideForType(override).build())
+    if (alreadySelected) {
+      videoPlayerEvents.onAudioTrackChanged("${groupIndex}_$trackIndex")
+    }
   }
 
   // TODO: Migrate to stable API, see https://github.com/flutter/flutter/issues/147039.
@@ -246,6 +265,10 @@ constructor(
     // Get the track group and create a selection override
     val trackGroup = group.mediaTrackGroup
     val override = TrackSelectionOverride(trackGroup, trackIndex.toInt())
+    val alreadySelected =
+        playbackExtensions.playbackControl.isVideoTrackCurrentlyEnabled() &&
+            !exoPlayer.trackSelectionParameters.disabledTrackTypes.contains(C.TRACK_TYPE_VIDEO) &&
+            group.isTrackSelected(trackIndex.toInt())
 
     // Check if the new track has different dimensions than the current track
     val currentFormat = exoPlayer.videoFormat
@@ -318,6 +341,7 @@ constructor(
                     .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, false)
                     .setOverrideForType(override)
                     .build())
+            playbackExtensions.playbackControl.onVideoTrackExplicitlyEnabled()
 
             // Restore playback state
             exoPlayer.seekTo(currentPosition)
@@ -331,13 +355,155 @@ constructor(
 
     // Apply the track selection override normally if dimensions haven't changed
     trackSelector.setParameters(
-        trackSelector.buildUponParameters().setOverrideForType(override).build())
+        trackSelector
+            .buildUponParameters()
+            .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, false)
+            .setOverrideForType(override)
+            .build())
+    playbackExtensions.playbackControl.onVideoTrackExplicitlyEnabled()
+    if (alreadySelected) {
+      videoPlayerEvents.onVideoTrackChanged("${groupIndex}_$trackIndex")
+    }
+  }
+
+  override fun getSubtitleTracks(): NativeSubtitleTrackData {
+    return playbackExtensions.subtitles.getSubtitleTracks()
+  }
+
+  override fun selectSubtitleTrack(groupIndex: Long, trackIndex: Long) {
+    if (!isDisposed) {
+      playbackExtensions.subtitles.selectSubtitleTrack(groupIndex, trackIndex)
+    }
+  }
+
+  override fun disableSubtitleTracks() {
+    if (!isDisposed) {
+      playbackExtensions.subtitles.disableSubtitleTracks()
+    }
+  }
+
+  override fun getEqualizerState(): PlatformEqualizerState {
+    return playbackExtensions.equalizer.getState()
+  }
+
+  override fun setEqualizerEnabled(enabled: Boolean): PlatformEqualizerState {
+    if (isDisposed) {
+      throw FlutterError("equalizer_disposed", "The video player has been disposed.", null)
+    }
+    return playbackExtensions.equalizer.setEnabled(enabled)
+  }
+
+  override fun setEqualizerPreset(presetIndex: Long): PlatformEqualizerState {
+    if (isDisposed) {
+      throw FlutterError("equalizer_disposed", "The video player has been disposed.", null)
+    }
+    return playbackExtensions.equalizer.setPreset(presetIndex.toInt())
+  }
+
+  override fun setEqualizerBandLevel(bandIndex: Long, levelMillibels: Long): PlatformEqualizerState {
+    if (isDisposed) {
+      throw FlutterError("equalizer_disposed", "The video player has been disposed.", null)
+    }
+    return playbackExtensions.equalizer.setBandLevel(bandIndex.toInt(), levelMillibels.toInt())
+  }
+
+  override fun setEqualizerBandLevels(levelsMillibels: List<Long>): PlatformEqualizerState {
+    if (isDisposed) {
+      throw FlutterError("equalizer_disposed", "The video player has been disposed.", null)
+    }
+    return playbackExtensions.equalizer.setBandLevels(levelsMillibels.map { it.toInt() })
+  }
+
+  override fun resetEqualizer(): PlatformEqualizerState {
+    if (isDisposed) {
+      throw FlutterError("equalizer_disposed", "The video player has been disposed.", null)
+    }
+    return playbackExtensions.equalizer.reset()
+  }
+
+  override fun getPlaybackWindow(): PlatformPlaybackWindow {
+    return playbackExtensions.liveWindow.getPlaybackWindow()
+  }
+
+  override fun seekInPlaybackWindow(request: PlaybackWindowSeekRequest) {
+    if (!isDisposed) {
+      playbackExtensions.liveWindow.seekInWindow(request)
+    }
+  }
+
+  override fun seekToLivePosition() {
+    if (!isDisposed) {
+      playbackExtensions.liveWindow.seekToLivePosition()
+    }
+  }
+
+  override fun getPlaybackCapabilities(): PlatformPlaybackCapabilities {
+    if (isDisposed) {
+      throw FlutterError("player_disposed", "The video player has been disposed.", null)
+    }
+    return playbackExtensions.playbackControl.getCapabilities()
+  }
+
+  override fun setWakeMode(mode: PlatformWakeMode) {
+    if (!isDisposed) {
+      playbackExtensions.playbackControl.setWakeMode(mode)
+    }
+  }
+
+  override fun setAudioOffloadPreferences(preferences: PlatformAudioOffloadPreferences) {
+    if (!isDisposed) {
+      playbackExtensions.playbackControl.setAudioOffloadPreferences(preferences)
+    }
+  }
+
+  override fun setHandleAudioBecomingNoisy(enabled: Boolean) {
+    if (!isDisposed) {
+      playbackExtensions.playbackControl.setHandleAudioBecomingNoisy(enabled)
+    }
+  }
+
+  override fun setVideoTrackEnabled(enabled: Boolean) {
+    if (!isDisposed) {
+      playbackExtensions.playbackControl.setVideoTrackEnabled(enabled)
+    }
+  }
+
+  override fun setScrubbingModeEnabled(enabled: Boolean) {
+    if (!isDisposed) {
+      playbackExtensions.playbackControl.setScrubbingModeEnabled(enabled)
+    }
+  }
+
+  override fun setScrubbingModeParameters(parameters: PlatformScrubbingModeParameters) {
+    if (!isDisposed) {
+      playbackExtensions.playbackControl.setScrubbingModeParameters(parameters)
+    }
+  }
+
+  override fun setVideoChangeFrameRateStrategy(strategy: PlatformVideoFrameRateStrategy) {
+    if (!isDisposed) {
+      playbackExtensions.playbackControl.setVideoChangeFrameRateStrategy(strategy)
+    }
+  }
+
+  override fun setQualityConstraints(constraints: PlatformQualityConstraints) {
+    if (!isDisposed) {
+      playbackExtensions.playbackControl.setQualityConstraints(constraints)
+    }
+  }
+
+  override fun clearQualityConstraints() {
+    if (!isDisposed) {
+      playbackExtensions.playbackControl.clearQualityConstraints()
+    }
   }
 
   open fun dispose() {
     isDisposed = true
     mainHandler.removeCallbacksAndMessages(null)
     disposeHandler?.invoke()
+    exoPlayerEventListener?.extensionsListener = null
+    playbackExtensions.dispose()
     exoPlayerEventListener?.dispose()
     exoPlayerEventListener = null
     exoPlayer.release()

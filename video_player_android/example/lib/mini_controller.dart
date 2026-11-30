@@ -10,6 +10,7 @@ import 'dart:io';
 import 'dart:math' as math show max;
 
 import 'package:flutter/foundation.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
@@ -270,6 +271,18 @@ class MiniController extends ValueNotifier<VideoPlayerValue> {
           value = value.copyWith(isBuffering: false);
         case VideoEventType.isPlayingStateUpdate:
           value = value.copyWith(isPlaying: event.isPlaying);
+        case VideoEventType.playbackWindowChanged:
+          break;
+        case VideoEventType.subtitleTracksChanged:
+          break;
+        case VideoEventType.subtitleCuesChanged:
+          break;
+        case VideoEventType.equalizerStateChanged:
+          break;
+        case VideoEventType.playbackCapabilitiesChanged:
+          break;
+        case VideoEventType.videoTrackEnabledChanged:
+          break;
         case VideoEventType.unknown:
           break;
       }

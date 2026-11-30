@@ -41,6 +41,61 @@ void main() {
       NativeVideoTrackData(exoPlayerTracks: <ExoPlayerVideoTrackData>[]),
     ),
   );
+  // Provide dummy values for subtitle, equalizer, live window, and capability types.
+  final dummySubtitleData = NativeSubtitleTrackData(
+    exoPlayerTracks: <ExoPlayerSubtitleTrackData>[],
+  );
+  provideDummy<NativeSubtitleTrackData>(dummySubtitleData);
+  provideDummy<Future<NativeSubtitleTrackData>>(Future<NativeSubtitleTrackData>.value(dummySubtitleData));
+
+  final dummyEqualizerState = PlatformEqualizerState(
+    isSupported: false,
+    hasControl: false,
+    isEnabled: false,
+    minLevelMillibels: 0,
+    maxLevelMillibels: 0,
+    bands: <PlatformEqualizerBand>[],
+    presets: <PlatformEqualizerPreset>[],
+    isBlockedByAudioOffload: false,
+  );
+  provideDummy<PlatformEqualizerState>(dummyEqualizerState);
+  provideDummy<Future<PlatformEqualizerState>>(
+    Future<PlatformEqualizerState>.value(dummyEqualizerState),
+  );
+
+  final dummyPlaybackWindow = PlatformPlaybackWindow(
+    isKnown: false,
+    streamType: PlatformStreamType.unknown,
+    isLive: false,
+    isDynamic: false,
+    isSeekable: false,
+    isDvrSupported: false,
+    canSeekToLive: false,
+  );
+  provideDummy<PlatformPlaybackWindow>(dummyPlaybackWindow);
+  provideDummy<Future<PlatformPlaybackWindow>>(
+    Future<PlatformPlaybackWindow>.value(dummyPlaybackWindow),
+  );
+
+  final dummyCapabilities = PlatformPlaybackCapabilities(
+    supportsDecoderConfiguration: false,
+    supportsAudioOffload: false,
+    isCurrentAudioTrackOffloadSupported: false,
+    isAudioOffloadGaplessSupported: false,
+    isAudioOffloadSpeedChangeSupported: false,
+    supportsWakeMode: false,
+    supportsVideoTrackDisabling: false,
+    supportsScrubbingMode: false,
+    supportsVideoChangeFrameRateStrategy: false,
+    supportsHandleAudioBecomingNoisy: false,
+    supportsBufferingConfiguration: false,
+    supportsNetworkRetryConfiguration: false,
+    supportsQualityConstraints: false,
+  );
+  provideDummy<PlatformPlaybackCapabilities>(dummyCapabilities);
+  provideDummy<Future<PlatformPlaybackCapabilities>>(
+    Future<PlatformPlaybackCapabilities>.value(dummyCapabilities),
+  );
   provideDummy<Future<void>>(Future<void>.value());
 
   (AndroidVideoPlayer, MockAndroidVideoPlayerApi, MockVideoPlayerInstanceApi) setUpMockPlayer({
@@ -1174,6 +1229,175 @@ void main() {
         await Future<void>.delayed(Duration.zero);
 
         expect(explicitCompleted, isTrue);
+      });
+    });
+
+    group('playback extensions and engine controls', () {
+      test('createWithOptions forwards decoder, buffer, network, offload, and quality options', () async {
+        final (AndroidVideoPlayer player, MockAndroidVideoPlayerApi api, _) = setUpMockPlayer(
+          playerId: 1,
+          textureId: 100,
+        );
+        when(
+          api.createForTextureView(any),
+        ).thenAnswer((_) async => TexturePlayerIds(playerId: 3, textureId: 100));
+
+        await player.createWithOptions(
+          VideoCreationOptions(
+            dataSource: DataSource(sourceType: DataSourceType.network, uri: 'https://example.com'),
+            viewType: VideoViewType.textureView,
+            videoPlayerOptions: VideoPlayerOptions(
+              decoderOptions: const VideoDecoderOptions(
+                decoderMode: VideoDecoderMode.preferSoftware,
+                enableDecoderFallback: true,
+              ),
+              bufferOptions: const VideoBufferOptions(
+                streamingBuffer: VideoBufferDurations(
+                  minBufferMs: 15000,
+                  maxBufferMs: 30000,
+                  bufferForPlaybackMs: 1500,
+                  bufferForPlaybackAfterRebufferMs: 3000,
+                ),
+                localBuffer: VideoBufferDurations(
+                  minBufferMs: 2000,
+                  maxBufferMs: 10000,
+                  bufferForPlaybackMs: 500,
+                  bufferForPlaybackAfterRebufferMs: 1000,
+                ),
+                targetBufferBytes: 4 * 1024 * 1024,
+              ),
+              networkOptions: VideoNetworkOptions(
+                connectTimeout: Duration(seconds: 5),
+                readTimeout: Duration(seconds: 12),
+                forceRtspTcp: true,
+                minimumLoadableRetryCount: 4,
+              ),
+              audioOffloadPreferences: const VideoAudioOffloadPreferences(
+                mode: VideoAudioOffloadMode.enabled,
+                isGaplessSupportRequired: true,
+              ),
+              wakeMode: VideoWakeMode.network,
+              handleAudioBecomingNoisy: true,
+              qualityConstraints: const VideoQualityConstraints(
+                maxWidth: 1280,
+                maxHeight: 720,
+                maxVideoBitrate: 2500000,
+              ),
+            ),
+          ),
+        );
+
+        final VerificationResult verification = verify(api.createForTextureView(captureAny));
+        final creationOptions = verification.captured[0] as CreationOptions;
+        expect(creationOptions.decoderOptions?.decoderMode, PlatformDecoderMode.preferSoftware);
+        expect(creationOptions.decoderOptions?.enableDecoderFallback, isTrue);
+        expect(creationOptions.bufferOptions?.streamingBuffer?.minBufferMs, 15000);
+        expect(creationOptions.bufferOptions?.localBuffer?.minBufferMs, 2000);
+        expect(creationOptions.bufferOptions?.targetBufferBytes, 4 * 1024 * 1024);
+        expect(creationOptions.networkOptions?.connectTimeoutMs, 5000);
+        expect(creationOptions.networkOptions?.readTimeoutMs, 12000);
+        expect(creationOptions.networkOptions?.forceRtspTcp, isTrue);
+        expect(creationOptions.networkOptions?.minimumLoadableRetryCount, 4);
+        expect(creationOptions.audioOffloadPreferences?.mode, PlatformAudioOffloadMode.enabled);
+        expect(creationOptions.wakeMode, PlatformWakeMode.network);
+        expect(creationOptions.handleAudioBecomingNoisy, isTrue);
+        expect(creationOptions.qualityConstraints?.maxHeight, 720);
+      });
+
+      test('equalizer setters return updated VideoEqualizerState directly', () async {
+        final (AndroidVideoPlayer player, _, MockVideoPlayerInstanceApi api) = setUpMockPlayer(
+          playerId: 1,
+        );
+        final returnedState = PlatformEqualizerState(
+          isSupported: true,
+          hasControl: true,
+          isEnabled: true,
+          audioSessionId: 42,
+          minLevelMillibels: -1500,
+          maxLevelMillibels: 1500,
+          bands: <PlatformEqualizerBand>[
+            PlatformEqualizerBand(
+              index: 0,
+              centerFrequencyMillihertz: 60000,
+              minFrequencyMillihertz: 30000,
+              maxFrequencyMillihertz: 120000,
+              levelMillibels: 300,
+            ),
+          ],
+          presets: <PlatformEqualizerPreset>[
+            PlatformEqualizerPreset(index: 0, name: 'Normal'),
+          ],
+          currentPresetIndex: null,
+          isBlockedByAudioOffload: false,
+        );
+        when(api.setEqualizerBandLevel(0, 300)).thenAnswer((_) async => returnedState);
+
+        final VideoEqualizerState state = await player.setEqualizerBandLevel(1, 0, 300);
+        expect(state.isEnabled, isTrue);
+        expect(state.bands.single.levelMillibels, 300);
+        verify(api.setEqualizerBandLevel(0, 300)).called(1);
+        verifyNever(api.getEqualizerState());
+      });
+
+      test('dispose completes pending subtitle track selection without waiting for timeout', () async {
+        final (AndroidVideoPlayer player, _, MockVideoPlayerInstanceApi api) = setUpMockPlayer(
+          playerId: 1,
+        );
+        when(api.selectSubtitleTrack(0, 1)).thenAnswer((_) async {});
+
+        final Future<void> selectionFuture = player.selectSubtitleTrack(
+          1,
+          const VideoSubtitleTrack(id: '0_1', isSelected: false),
+        );
+        await Future<void>.delayed(Duration.zero);
+        await player.dispose(1);
+
+        await selectionFuture.timeout(
+          const Duration(milliseconds: 200),
+          onTimeout: () => fail('selectSubtitleTrack remained stuck after dispose'),
+        );
+      });
+
+      test('runtime playback control APIs forward mapped arguments', () async {
+        final (AndroidVideoPlayer player, _, MockVideoPlayerInstanceApi api) = setUpMockPlayer(
+          playerId: 1,
+        );
+        when(api.getPlaybackCapabilities()).thenAnswer(
+          (_) async => PlatformPlaybackCapabilities(
+            supportsDecoderConfiguration: true,
+            supportsAudioOffload: true,
+            isCurrentAudioTrackOffloadSupported: false,
+            isAudioOffloadGaplessSupported: false,
+            isAudioOffloadSpeedChangeSupported: false,
+            supportsWakeMode: true,
+            supportsVideoTrackDisabling: true,
+            supportsScrubbingMode: true,
+            supportsVideoChangeFrameRateStrategy: false,
+            supportsHandleAudioBecomingNoisy: true,
+            supportsBufferingConfiguration: true,
+            supportsNetworkRetryConfiguration: true,
+            supportsQualityConstraints: true,
+          ),
+        );
+
+        final VideoPlaybackCapabilities caps = await player.getPlaybackCapabilities(1);
+        expect(caps.supportsDecoderConfiguration, isTrue);
+        expect(caps.supportsVideoChangeFrameRateStrategy, isFalse);
+
+        await player.setWakeMode(1, VideoWakeMode.local);
+        verify(api.setWakeMode(PlatformWakeMode.local));
+
+        await player.setVideoTrackEnabled(1, false);
+        verify(api.setVideoTrackEnabled(false));
+
+        await player.setQualityConstraints(
+          1,
+          const VideoQualityConstraints(maxHeight: 720, forceLowestBitrate: true),
+        );
+        verify(api.setQualityConstraints(any));
+
+        await player.clearQualityConstraints(1);
+        verify(api.clearQualityConstraints());
       });
     });
   });

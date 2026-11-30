@@ -19,7 +19,8 @@ internal class HttpVideoAsset(
     assetUrl: String?,
     private val streamingFormat: StreamingFormat,
     private val httpHeaders: Map<String, String>,
-    private val userAgent: String?
+    private val userAgent: String?,
+    private val networkOptions: PlatformNetworkOptions? = null,
 ) : VideoAsset(assetUrl) {
   override val mediaItem: MediaItem
     get() {
@@ -50,14 +51,20 @@ internal class HttpVideoAsset(
    * @param initialFactory initial factory, to be configured.
    * @return configured factory, or `null` if not needed for this asset type.
    */
+  @OptIn(UnstableApi::class)
   @VisibleForTesting
   fun getMediaSourceFactory(
       context: Context,
       initialFactory: DefaultHttpDataSource.Factory
   ): MediaSource.Factory {
-    unstableUpdateDataSourceFactory(initialFactory, httpHeaders, userAgent)
+    unstableUpdateDataSourceFactory(initialFactory, httpHeaders, userAgent, networkOptions)
     val dataSourceFactory: DataSource.Factory = DefaultDataSource.Factory(context, initialFactory)
-    return DefaultMediaSourceFactory(context).setDataSourceFactory(dataSourceFactory)
+    val mediaSourceFactory = DefaultMediaSourceFactory(context).setDataSourceFactory(dataSourceFactory)
+    val errorHandlingPolicy = PlayerConfigurationSupport.buildLoadErrorHandlingPolicy(networkOptions)
+    if (errorHandlingPolicy != null) {
+      mediaSourceFactory.setLoadErrorHandlingPolicy(errorHandlingPolicy)
+    }
+    return mediaSourceFactory
   }
 
   private companion object {
@@ -66,9 +73,22 @@ internal class HttpVideoAsset(
     fun unstableUpdateDataSourceFactory(
         factory: DefaultHttpDataSource.Factory,
         httpHeaders: Map<String, String>,
-        userAgent: String?
+        userAgent: String?,
+        networkOptions: PlatformNetworkOptions?,
     ) {
       factory.setUserAgent(userAgent).setAllowCrossProtocolRedirects(true)
+      networkOptions?.connectTimeoutMs?.let { timeoutMs ->
+        require(timeoutMs in 1L..Int.MAX_VALUE.toLong()) {
+          "connectTimeoutMs must be within 1..Int.MAX_VALUE"
+        }
+        factory.setConnectTimeoutMs(timeoutMs.toInt())
+      }
+      networkOptions?.readTimeoutMs?.let { timeoutMs ->
+        require(timeoutMs in 1L..Int.MAX_VALUE.toLong()) {
+          "readTimeoutMs must be within 1..Int.MAX_VALUE"
+        }
+        factory.setReadTimeoutMs(timeoutMs.toInt())
+      }
       if (httpHeaders.isNotEmpty()) {
         factory.setDefaultRequestProperties(httpHeaders)
       }

@@ -6,6 +6,16 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
+import 'src/equalizer_types.dart';
+import 'src/live_stream_types.dart';
+import 'src/playback_control_types.dart';
+import 'src/subtitle_types.dart';
+
+export 'src/equalizer_types.dart';
+export 'src/live_stream_types.dart';
+export 'src/playback_control_types.dart';
+export 'src/subtitle_types.dart';
+
 /// The interface that implementations of video_player must implement.
 ///
 /// Platform implementations should extend this class rather than implement it as `video_player`
@@ -195,6 +205,189 @@ abstract class VideoPlayerPlatform extends PlatformInterface {
   bool isVideoTrackSupportAvailable() {
     return false;
   }
+
+  /// Returns whether embedded subtitle track discovery and selection are
+  /// supported on this platform.
+  ///
+  /// The default implementation returns `false`.
+  bool isSubtitleTrackSupportAvailable() {
+    return false;
+  }
+
+  /// Gets the available embedded subtitle tracks for the video.
+  Future<List<VideoSubtitleTrack>> getSubtitleTracks(int playerId) {
+    throw UnimplementedError('getSubtitleTracks() has not been implemented.');
+  }
+
+  /// Selects an embedded subtitle [track], or passes `null` to disable
+  /// embedded subtitles.
+  Future<void> selectSubtitleTrack(int playerId, VideoSubtitleTrack? track) {
+    throw UnimplementedError('selectSubtitleTrack() has not been implemented.');
+  }
+
+  /// Returns whether audio equalizer control is supported on this platform.
+  ///
+  /// The default implementation returns `false`.
+  bool isEqualizerSupportAvailable() {
+    return false;
+  }
+
+  /// Gets the current native equalizer state and support details for [playerId].
+  Future<VideoEqualizerState> getEqualizerState(int playerId) {
+    throw UnimplementedError('getEqualizerState() has not been implemented.');
+  }
+
+  /// Enables or disables the native audio equalizer for [playerId] and returns
+  /// the resulting state.
+  Future<VideoEqualizerState> setEqualizerEnabled(int playerId, bool enabled) {
+    throw UnimplementedError('setEqualizerEnabled() has not been implemented.');
+  }
+
+  /// Applies the built-in equalizer preset at [presetIndex] for [playerId] and
+  /// returns the resulting state.
+  Future<VideoEqualizerState> setEqualizerPreset(int playerId, int presetIndex) {
+    throw UnimplementedError('setEqualizerPreset() has not been implemented.');
+  }
+
+  /// Sets the gain of equalizer band [bandIndex] to [levelMillibels] for
+  /// [playerId], switching the equalizer into custom mode, and returns the
+  /// resulting state.
+  Future<VideoEqualizerState> setEqualizerBandLevel(
+    int playerId,
+    int bandIndex,
+    int levelMillibels,
+  ) {
+    throw UnimplementedError('setEqualizerBandLevel() has not been implemented.');
+  }
+
+  /// Sets the gains for all equalizer bands in [levelsMillibels] for
+  /// [playerId], switching the equalizer into custom mode, and returns the
+  /// resulting state.
+  Future<VideoEqualizerState> setEqualizerBandLevels(
+    int playerId,
+    List<int> levelsMillibels,
+  ) {
+    throw UnimplementedError('setEqualizerBandLevels() has not been implemented.');
+  }
+
+  /// Resets all equalizer band gains to zero millibels for [playerId] and
+  /// returns the resulting state.
+  Future<VideoEqualizerState> resetEqualizer(int playerId) {
+    throw UnimplementedError('resetEqualizer() has not been implemented.');
+  }
+
+  /// Returns whether live stream and DVR window metadata and controls are
+  /// supported on this platform.
+  ///
+  /// The default implementation returns `false`.
+  bool isLiveStreamSupportAvailable() {
+    return false;
+  }
+
+  /// Gets the current timeline window, live state, and DVR bounds for
+  /// [playerId].
+  Future<VideoPlaybackWindow> getPlaybackWindow(int playerId) {
+    throw UnimplementedError('getPlaybackWindow() has not been implemented.');
+  }
+
+  /// Seeks to [position] within the current playback or DVR window of
+  /// [playerId].
+  ///
+  /// When [origin] is supplied for a sliding dynamic window, the platform
+  /// translates [position] from the [origin] window snapshot to the current
+  /// native window bounds.
+  Future<void> seekInPlaybackWindow(
+    int playerId,
+    Duration position, {
+    VideoPlaybackWindow? origin,
+  }) {
+    throw UnimplementedError('seekInPlaybackWindow() has not been implemented.');
+  }
+
+  /// Seeks to the live edge default position of a dynamic live stream for
+  /// [playerId].
+  Future<void> seekToLivePosition(int playerId) {
+    throw UnimplementedError('seekToLivePosition() has not been implemented.');
+  }
+
+  /// Returns whether advanced Media3-style playback engine controls
+  /// (wake mode, audio offload, scrubbing mode, quality constraints, etc.) are
+  /// supported on this platform.
+  ///
+  /// The default implementation returns `false`.
+  bool isPlaybackControlSupportAvailable() {
+    return false;
+  }
+
+  /// Queries the actual runtime capabilities of [playerId] given the active
+  /// device hardware, OS API level, view type, and loaded media format.
+  Future<VideoPlaybackCapabilities> getPlaybackCapabilities(int playerId) {
+    throw UnimplementedError('getPlaybackCapabilities() has not been implemented.');
+  }
+
+  /// Sets ExoPlayer wake/Wi-Fi lock behavior for [playerId] at runtime.
+  Future<void> setWakeMode(int playerId, VideoWakeMode mode) {
+    throw UnimplementedError('setWakeMode() has not been implemented.');
+  }
+
+  /// Updates audio offload preferences for [playerId] at runtime.
+  Future<void> setAudioOffloadPreferences(
+    int playerId,
+    VideoAudioOffloadPreferences preferences,
+  ) {
+    throw UnimplementedError('setAudioOffloadPreferences() has not been implemented.');
+  }
+
+  /// Sets whether playback pauses automatically when audio output switches to
+  /// a noisy route (e.g., wired headset unplugged) for [playerId].
+  Future<void> setHandleAudioBecomingNoisy(int playerId, bool enabled) {
+    throw UnimplementedError('setHandleAudioBecomingNoisy() has not been implemented.');
+  }
+
+  /// Enables or disables video track decoding and rendering for [playerId]
+  /// while keeping audio playback active.
+  Future<void> setVideoTrackEnabled(int playerId, bool enabled) {
+    throw UnimplementedError('setVideoTrackEnabled() has not been implemented.');
+  }
+
+  /// Enables or disables Media3 scrubbing mode optimization for [playerId].
+  Future<void> setScrubbingModeEnabled(int playerId, bool enabled) {
+    throw UnimplementedError('setScrubbingModeEnabled() has not been implemented.');
+  }
+
+  /// Updates Media3 scrubbing mode optimization parameters for [playerId].
+  Future<void> setScrubbingModeParameters(
+    int playerId,
+    VideoScrubbingParameters parameters,
+  ) {
+    throw UnimplementedError('setScrubbingModeParameters() has not been implemented.');
+  }
+
+  /// Sets the display frame-rate matching strategy for [playerId] when supported
+  /// by the active surface and OS API level.
+  Future<void> setVideoChangeFrameRateStrategy(
+    int playerId,
+    VideoFrameRateStrategy strategy,
+  ) {
+    throw UnimplementedError(
+      'setVideoChangeFrameRateStrategy() has not been implemented.',
+    );
+  }
+
+  /// Applies adaptive bitrate, resolution, frame rate, and codec constraints
+  /// for [playerId].
+  Future<void> setQualityConstraints(
+    int playerId,
+    VideoQualityConstraints constraints,
+  ) {
+    throw UnimplementedError('setQualityConstraints() has not been implemented.');
+  }
+
+  /// Clears adaptive quality and bitrate constraints for [playerId], restoring
+  /// unrestricted adaptive track selection.
+  Future<void> clearQualityConstraints(int playerId) {
+    throw UnimplementedError('clearQualityConstraints() has not been implemented.');
+  }
 }
 
 class _PlaceholderImplementation extends VideoPlayerPlatform {}
@@ -315,6 +508,12 @@ class VideoEvent {
     this.rotationCorrection,
     this.buffered,
     this.isPlaying,
+    this.playbackWindow,
+    this.subtitleTracks,
+    this.subtitleCues,
+    this.equalizerState,
+    this.playbackCapabilities,
+    this.isVideoTrackEnabled,
   });
 
   /// The type of the event.
@@ -345,6 +544,36 @@ class VideoEvent {
   /// Only used if [eventType] is [VideoEventType.isPlayingStateUpdate].
   final bool? isPlaying;
 
+  /// Updated live stream and DVR window metadata.
+  ///
+  /// Only used if [eventType] is [VideoEventType.playbackWindowChanged].
+  final VideoPlaybackWindow? playbackWindow;
+
+  /// Updated list of embedded subtitle tracks.
+  ///
+  /// Only used if [eventType] is [VideoEventType.subtitleTracksChanged].
+  final List<VideoSubtitleTrack>? subtitleTracks;
+
+  /// Synchronized subtitle cues active at the current playback time.
+  ///
+  /// Only used if [eventType] is [VideoEventType.subtitleCuesChanged].
+  final List<VideoSubtitleCue>? subtitleCues;
+
+  /// Updated audio equalizer support and configuration state.
+  ///
+  /// Only used if [eventType] is [VideoEventType.equalizerStateChanged].
+  final VideoEqualizerState? equalizerState;
+
+  /// Updated runtime playback engine capability details.
+  ///
+  /// Only used if [eventType] is [VideoEventType.playbackCapabilitiesChanged].
+  final VideoPlaybackCapabilities? playbackCapabilities;
+
+  /// Updated video track enable/disable state.
+  ///
+  /// Only used if [eventType] is [VideoEventType.videoTrackEnabledChanged].
+  final bool? isVideoTrackEnabled;
+
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -355,12 +584,30 @@ class VideoEvent {
             size == other.size &&
             rotationCorrection == other.rotationCorrection &&
             listEquals(buffered, other.buffered) &&
-            isPlaying == other.isPlaying;
+            isPlaying == other.isPlaying &&
+            playbackWindow == other.playbackWindow &&
+            listEquals(subtitleTracks, other.subtitleTracks) &&
+            listEquals(subtitleCues, other.subtitleCues) &&
+            equalizerState == other.equalizerState &&
+            playbackCapabilities == other.playbackCapabilities &&
+            isVideoTrackEnabled == other.isVideoTrackEnabled;
   }
 
   @override
-  int get hashCode =>
-      Object.hash(eventType, duration, size, rotationCorrection, buffered, isPlaying);
+  int get hashCode => Object.hash(
+    eventType,
+    duration,
+    size,
+    rotationCorrection,
+    buffered,
+    isPlaying,
+    playbackWindow,
+    subtitleTracks == null ? null : Object.hashAll(subtitleTracks!),
+    subtitleCues == null ? null : Object.hashAll(subtitleCues!),
+    equalizerState,
+    playbackCapabilities,
+    isVideoTrackEnabled,
+  );
 }
 
 /// Type of the event.
@@ -390,6 +637,24 @@ enum VideoEventType {
   /// This event is fired when the video starts or pauses due to user actions or
   /// phone calls, or other app media such as music players.
   isPlayingStateUpdate,
+
+  /// The native playback timeline window or DVR bounds have changed.
+  playbackWindowChanged,
+
+  /// The discovered embedded subtitle tracks or selection changed.
+  subtitleTracksChanged,
+
+  /// The active synchronized embedded subtitle cues changed.
+  subtitleCuesChanged,
+
+  /// The audio equalizer availability, control, or settings changed.
+  equalizerStateChanged,
+
+  /// The runtime playback engine capabilities changed (e.g., on track switch).
+  playbackCapabilitiesChanged,
+
+  /// Whether video track decoding/rendering is enabled changed.
+  videoTrackEnabledChanged,
 
   /// An unknown event has been received.
   unknown,
@@ -473,6 +738,15 @@ class VideoPlayerOptions {
     this.preventsDisplaySleepDuringVideoPlayback = true,
     this.webOptions,
     this.backBufferDurationMs,
+    this.decoderOptions,
+    this.bufferOptions,
+    this.networkOptions,
+    this.audioOffloadPreferences,
+    this.wakeMode,
+    this.handleAudioBecomingNoisy,
+    this.scrubbingParameters,
+    this.videoFrameRateStrategy,
+    this.qualityConstraints,
   }) : assert(
          backBufferDurationMs == null || backBufferDurationMs >= 0,
          'backBufferDurationMs must be zero or greater',
@@ -504,6 +778,57 @@ class VideoPlayerOptions {
   ///
   /// Ignored on platforms that do not support controlling the back buffer.
   final int? backBufferDurationMs;
+
+  /// Hardware/software codec selection and decoder fallback options applied when
+  /// creating the native player.
+  final VideoDecoderOptions? decoderOptions;
+
+  /// Independent RAM buffering thresholds for streaming and local media applied
+  /// when creating the native player.
+  final VideoBufferOptions? bufferOptions;
+
+  /// Network timeouts, RTSP TCP settings, retry counts, backoff delays, and
+  /// initial bandwidth estimate applied when creating the native player.
+  final VideoNetworkOptions? networkOptions;
+
+  /// Initial audio offload preferences (may also be updated at runtime).
+  final VideoAudioOffloadPreferences? audioOffloadPreferences;
+
+  /// Initial CPU/Wi-Fi wake lock mode (may also be updated at runtime).
+  final VideoWakeMode? wakeMode;
+
+  /// Initial automatic pause behavior on noisy audio output changes (may also
+  /// be updated at runtime).
+  final bool? handleAudioBecomingNoisy;
+
+  /// Initial Media3 scrubbing parameters (may also be updated at runtime).
+  final VideoScrubbingParameters? scrubbingParameters;
+
+  /// Initial display frame-rate switching strategy (may also be updated at
+  /// runtime on supported views).
+  final VideoFrameRateStrategy? videoFrameRateStrategy;
+
+  /// Initial adaptive bitrate, resolution, and frame rate limits (may also be
+  /// updated at runtime).
+  final VideoQualityConstraints? qualityConstraints;
+
+  /// Validates all configured options and throws an [ArgumentError] or
+  /// [RangeError] if any bound is violated.
+  void validate() {
+    if (backBufferDurationMs != null && backBufferDurationMs! < 0) {
+      throw ArgumentError.value(
+        backBufferDurationMs,
+        'backBufferDurationMs',
+        'Must be zero or greater.',
+      );
+    }
+    decoderOptions?.validate();
+    bufferOptions?.validate();
+    networkOptions?.validate();
+    audioOffloadPreferences?.validate();
+    scrubbingParameters?.validate();
+    qualityConstraints?.validate();
+  }
 }
 
 /// [VideoPlayerWebOptions] can be optionally used to set additional web settings

@@ -6,3 +6,8 @@ build/
 local.properties
 .flutter-plugins-dependencies
 .flutter-plugins
+pubspec.lock
+**/GeneratedPluginRegistrant.*
+**/Flutter/Generated.xcconfig
+**/Flutter/flutter_export_environment.sh
+**/Flutter/ephemeral/

@@ -9,16 +9,14 @@ import androidx.annotation.RestrictTo
 import androidx.annotation.VisibleForTesting
 import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import io.flutter.plugins.videoplayer.ExoPlayerEventListener
+import io.flutter.plugins.videoplayer.PlayerConfigurationSupport
 import io.flutter.plugins.videoplayer.VideoAsset
 import io.flutter.plugins.videoplayer.VideoPlayer
 import io.flutter.plugins.videoplayer.VideoPlayerCallbacks
 import io.flutter.plugins.videoplayer.VideoPlayerOptions
 import io.flutter.view.TextureRegistry.SurfaceProducer
-import kotlin.math.min
 
 /**
  * A subclass of [VideoPlayer] that adds functionality related to texture view as a way of
@@ -30,14 +28,16 @@ import kotlin.math.min
 internal class TextureVideoPlayer
 @OptIn(UnstableApi::class)
 @VisibleForTesting
+@JvmOverloads
 constructor(
     events: VideoPlayerCallbacks,
     surfaceProducer: SurfaceProducer,
     mediaItem: MediaItem,
     options: VideoPlayerOptions,
-    exoPlayerProvider: () -> ExoPlayer
+    exoPlayerProvider: () -> ExoPlayer,
+    appContext: Context? = null,
 ) :
-    VideoPlayer(events, mediaItem, options, surfaceProducer, exoPlayerProvider),
+    VideoPlayer(events, mediaItem, options, surfaceProducer, exoPlayerProvider, appContext),
     SurfaceProducer.Callback {
   // True when the ExoPlayer instance has a null surface.
   private var needsSurface = true
@@ -109,28 +109,20 @@ constructor(
         asset: VideoAsset,
         options: VideoPlayerOptions
     ): TextureVideoPlayer {
-      return TextureVideoPlayer(events, surfaceProducer, asset.mediaItem, options) {
-        val builder = ExoPlayer.Builder(context)
-        val backBufferDurationMs = options.backBufferDurationMs
-        if (backBufferDurationMs != null) {
-          require(backBufferDurationMs >= 0) { "backBufferDurationMs must be at least 0" }
-          if (backBufferDurationMs > 0) {
-            // Clamp the value to ensure it fits within the int range expected by
-            // DefaultLoadControl.
-            val backBufferInt = min(backBufferDurationMs, Int.MAX_VALUE.toLong()).toInt()
-            val loadControl =
-                DefaultLoadControl.Builder()
-                    .setBackBuffer(backBufferInt, /* retainBackBufferFromKeyframe= */ true)
-                    .build()
-            builder.setLoadControl(loadControl)
-          }
-        }
-        val trackSelector = DefaultTrackSelector(context)
-        builder
-            .setTrackSelector(trackSelector)
-            .setMediaSourceFactory(asset.getMediaSourceFactory(context))
-        builder.build()
-      }
+      val resolvedContext = context.applicationContext ?: context
+      return TextureVideoPlayer(
+          events,
+          surfaceProducer,
+          asset.mediaItem,
+          options,
+          exoPlayerProvider = {
+            val builder = ExoPlayer.Builder(context)
+            PlayerConfigurationSupport.configureExoPlayerBuilder(
+                context, builder, options, asset, isTextureView = true)
+            builder.build()
+          },
+          appContext = resolvedContext,
+      )
     }
   }
 }

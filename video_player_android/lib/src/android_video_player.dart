@@ -9,6 +9,7 @@ import 'package:video_player_platform_interface/video_player_platform_interface.
 
 import 'messages.g.dart' hide videoEvents;
 import 'messages.g.dart' as pigeon show videoEvents;
+import 'pigeon_mappers.dart';
 import 'platform_view_player.dart';
 
 /// The non-test implementation of `_apiProvider`.
@@ -98,12 +99,37 @@ class AndroidVideoPlayer extends VideoPlayerPlatform {
     if (uri == null) {
       throw ArgumentError('Unable to construct a video asset from $options');
     }
+    final VideoPlayerOptions? playerOptions = options.videoPlayerOptions;
+    playerOptions?.validate();
     final pigeonCreationOptions = CreationOptions(
       uri: uri,
       httpHeaders: httpHeaders,
       userAgent: userAgent,
       formatHint: formatHint,
-      backBufferDurationMs: options.videoPlayerOptions?.backBufferDurationMs,
+      backBufferDurationMs: playerOptions?.backBufferDurationMs,
+      decoderOptions: playerOptions?.decoderOptions == null
+          ? null
+          : decoderOptionsToPigeon(playerOptions!.decoderOptions!),
+      bufferOptions: playerOptions?.bufferOptions == null
+          ? null
+          : bufferOptionsToPigeon(playerOptions!.bufferOptions!),
+      networkOptions: playerOptions?.networkOptions == null
+          ? null
+          : networkOptionsToPigeon(playerOptions!.networkOptions!),
+      audioOffloadPreferences: playerOptions?.audioOffloadPreferences == null
+          ? null
+          : audioOffloadPreferencesToPigeon(playerOptions!.audioOffloadPreferences!),
+      wakeMode: playerOptions?.wakeMode == null ? null : wakeModeToPigeon(playerOptions!.wakeMode!),
+      handleAudioBecomingNoisy: playerOptions?.handleAudioBecomingNoisy,
+      scrubbingParameters: playerOptions?.scrubbingParameters == null
+          ? null
+          : scrubbingParametersToPigeon(playerOptions!.scrubbingParameters!),
+      videoFrameRateStrategy: playerOptions?.videoFrameRateStrategy == null
+          ? null
+          : videoFrameRateStrategyToPigeon(playerOptions!.videoFrameRateStrategy!),
+      qualityConstraints: playerOptions?.qualityConstraints == null
+          ? null
+          : qualityConstraintsToPigeon(playerOptions!.qualityConstraints!),
     );
 
     final int playerId;
@@ -293,6 +319,178 @@ class AndroidVideoPlayer extends VideoPlayerPlatform {
     return true;
   }
 
+  @override
+  bool isSubtitleTrackSupportAvailable() {
+    return true;
+  }
+
+  @override
+  Future<List<VideoSubtitleTrack>> getSubtitleTracks(int playerId) async {
+    final NativeSubtitleTrackData nativeData = await _playerWith(id: playerId).getSubtitleTracks();
+    final List<ExoPlayerSubtitleTrackData>? tracks = nativeData.exoPlayerTracks;
+    if (tracks == null) {
+      return <VideoSubtitleTrack>[];
+    }
+    return subtitleTracksFromPigeon(tracks);
+  }
+
+  @override
+  Future<void> selectSubtitleTrack(int playerId, VideoSubtitleTrack? track) {
+    return _playerWith(id: playerId).selectSubtitleTrack(track);
+  }
+
+  @override
+  bool isEqualizerSupportAvailable() {
+    return true;
+  }
+
+  @override
+  Future<VideoEqualizerState> getEqualizerState(int playerId) async {
+    return equalizerStateFromPigeon(await _playerWith(id: playerId).getEqualizerState());
+  }
+
+  @override
+  Future<VideoEqualizerState> setEqualizerEnabled(int playerId, bool enabled) async {
+    return equalizerStateFromPigeon(await _playerWith(id: playerId).setEqualizerEnabled(enabled));
+  }
+
+  @override
+  Future<VideoEqualizerState> setEqualizerPreset(int playerId, int presetIndex) async {
+    return equalizerStateFromPigeon(
+      await _playerWith(id: playerId).setEqualizerPreset(presetIndex),
+    );
+  }
+
+  @override
+  Future<VideoEqualizerState> setEqualizerBandLevel(
+    int playerId,
+    int bandIndex,
+    int levelMillibels,
+  ) async {
+    return equalizerStateFromPigeon(
+      await _playerWith(id: playerId).setEqualizerBandLevel(bandIndex, levelMillibels),
+    );
+  }
+
+  @override
+  Future<VideoEqualizerState> setEqualizerBandLevels(
+    int playerId,
+    List<int> levelsMillibels,
+  ) async {
+    return equalizerStateFromPigeon(
+      await _playerWith(id: playerId).setEqualizerBandLevels(levelsMillibels),
+    );
+  }
+
+  @override
+  Future<VideoEqualizerState> resetEqualizer(int playerId) async {
+    return equalizerStateFromPigeon(await _playerWith(id: playerId).resetEqualizer());
+  }
+
+  @override
+  bool isLiveStreamSupportAvailable() {
+    return true;
+  }
+
+  @override
+  Future<VideoPlaybackWindow> getPlaybackWindow(int playerId) async {
+    return playbackWindowFromPigeon(await _playerWith(id: playerId).getPlaybackWindow());
+  }
+
+  @override
+  Future<void> seekInPlaybackWindow(
+    int playerId,
+    Duration position, {
+    VideoPlaybackWindow? origin,
+  }) {
+    return _playerWith(id: playerId).seekInPlaybackWindow(position, origin: origin);
+  }
+
+  @override
+  Future<void> seekToLivePosition(int playerId) {
+    return _playerWith(id: playerId).seekToLivePosition();
+  }
+
+  @override
+  bool isPlaybackControlSupportAvailable() {
+    return true;
+  }
+
+  @override
+  Future<VideoPlaybackCapabilities> getPlaybackCapabilities(int playerId) async {
+    return playbackCapabilitiesFromPigeon(
+      await _playerWith(id: playerId).getPlaybackCapabilities(),
+    );
+  }
+
+  @override
+  Future<void> setWakeMode(int playerId, VideoWakeMode mode) {
+    return _playerWith(id: playerId).setWakeMode(wakeModeToPigeon(mode));
+  }
+
+  @override
+  Future<void> setAudioOffloadPreferences(
+    int playerId,
+    VideoAudioOffloadPreferences preferences,
+  ) {
+    preferences.validate();
+    return _playerWith(id: playerId).setAudioOffloadPreferences(
+      audioOffloadPreferencesToPigeon(preferences),
+    );
+  }
+
+  @override
+  Future<void> setHandleAudioBecomingNoisy(int playerId, bool enabled) {
+    return _playerWith(id: playerId).setHandleAudioBecomingNoisy(enabled);
+  }
+
+  @override
+  Future<void> setVideoTrackEnabled(int playerId, bool enabled) {
+    return _playerWith(id: playerId).setVideoTrackEnabled(enabled);
+  }
+
+  @override
+  Future<void> setScrubbingModeEnabled(int playerId, bool enabled) {
+    return _playerWith(id: playerId).setScrubbingModeEnabled(enabled);
+  }
+
+  @override
+  Future<void> setScrubbingModeParameters(
+    int playerId,
+    VideoScrubbingParameters parameters,
+  ) {
+    parameters.validate();
+    return _playerWith(id: playerId).setScrubbingModeParameters(
+      scrubbingParametersToPigeon(parameters),
+    );
+  }
+
+  @override
+  Future<void> setVideoChangeFrameRateStrategy(
+    int playerId,
+    VideoFrameRateStrategy strategy,
+  ) {
+    return _playerWith(id: playerId).setVideoChangeFrameRateStrategy(
+      videoFrameRateStrategyToPigeon(strategy),
+    );
+  }
+
+  @override
+  Future<void> setQualityConstraints(
+    int playerId,
+    VideoQualityConstraints constraints,
+  ) {
+    constraints.validate();
+    return _playerWith(id: playerId).setQualityConstraints(
+      qualityConstraintsToPigeon(constraints),
+    );
+  }
+
+  @override
+  Future<void> clearQualityConstraints(int playerId) {
+    return _playerWith(id: playerId).clearQualityConstraints();
+  }
+
   _PlayerInstance _playerWith({required int id}) {
     final _PlayerInstance? player = _players[id];
     return player ?? (throw StateError('No active player with ID $id.'));
@@ -340,6 +538,8 @@ class _PlayerInstance {
   Completer<void>? _audioTrackSelectionCompleter;
   Completer<void>? _videoTrackSelectionCompleter;
   String? _expectedVideoTrackId;
+  Completer<void>? _subtitleTrackSelectionCompleter;
+  String? _expectedSubtitleTrackId;
 
   final VideoPlayerViewState viewState;
 
@@ -391,14 +591,17 @@ class _PlayerInstance {
     final int groupIndex = int.parse(parts[0]);
     final int trackIndex = int.parse(parts[1]);
 
-    // Create a completer to wait for the track selection to complete
-    _audioTrackSelectionCompleter = Completer<void>();
+    final completer = Completer<void>();
+    _audioTrackSelectionCompleter = completer;
 
     try {
       await _api.selectAudioTrack(groupIndex, trackIndex);
+      if (_isDisposed) {
+        return;
+      }
 
       // Wait for the onTracksChanged event from ExoPlayer with a timeout
-      await _audioTrackSelectionCompleter!.future.timeout(
+      await completer.future.timeout(
         const Duration(seconds: 5),
         onTimeout: () {
           // If we timeout, just continue - the track may still have been selected
@@ -406,7 +609,9 @@ class _PlayerInstance {
         },
       );
     } finally {
-      _audioTrackSelectionCompleter = null;
+      if (identical(_audioTrackSelectionCompleter, completer)) {
+        _audioTrackSelectionCompleter = null;
+      }
     }
   }
 
@@ -441,6 +646,9 @@ class _PlayerInstance {
     try {
       final (int groupIndex, int trackIndex) = _parseAndroidTrackId(track.id);
       await _api.selectVideoTrack(groupIndex, trackIndex);
+      if (_isDisposed) {
+        return;
+      }
 
       // Wait for the onTracksChanged event from ExoPlayer with a timeout
       await completer.future.timeout(
@@ -487,10 +695,151 @@ class _PlayerInstance {
     return (groupIndex, trackIndex);
   }
 
+  Future<NativeSubtitleTrackData> getSubtitleTracks() {
+    return _api.getSubtitleTracks();
+  }
+
+  Future<void> selectSubtitleTrack(VideoSubtitleTrack? track) async {
+    if (track == null) {
+      await _api.disableSubtitleTracks();
+      return;
+    }
+
+    final completer = Completer<void>();
+    final String expectedId = track.id;
+    _subtitleTrackSelectionCompleter = completer;
+    _expectedSubtitleTrackId = expectedId;
+
+    try {
+      final (int groupIndex, int trackIndex) = _parseAndroidTrackId(track.id);
+      await _api.selectSubtitleTrack(groupIndex, trackIndex);
+      if (_isDisposed) {
+        return;
+      }
+
+      await completer.future.timeout(
+        const Duration(seconds: 5),
+        onTimeout: () {
+          debugPrint(
+            'Timed out waiting for subtitle track selection event for track '
+            '"$expectedId".',
+          );
+        },
+      );
+    } finally {
+      if (identical(_subtitleTrackSelectionCompleter, completer)) {
+        _subtitleTrackSelectionCompleter = null;
+      }
+      if (_expectedSubtitleTrackId == expectedId) {
+        _expectedSubtitleTrackId = null;
+      }
+    }
+  }
+
+  Future<PlatformEqualizerState> getEqualizerState() {
+    return _api.getEqualizerState();
+  }
+
+  Future<PlatformEqualizerState> setEqualizerEnabled(bool enabled) {
+    return _api.setEqualizerEnabled(enabled);
+  }
+
+  Future<PlatformEqualizerState> setEqualizerPreset(int presetIndex) {
+    return _api.setEqualizerPreset(presetIndex);
+  }
+
+  Future<PlatformEqualizerState> setEqualizerBandLevel(int bandIndex, int levelMillibels) {
+    return _api.setEqualizerBandLevel(bandIndex, levelMillibels);
+  }
+
+  Future<PlatformEqualizerState> setEqualizerBandLevels(List<int> levelsMillibels) {
+    return _api.setEqualizerBandLevels(levelsMillibels);
+  }
+
+  Future<PlatformEqualizerState> resetEqualizer() {
+    return _api.resetEqualizer();
+  }
+
+  Future<PlatformPlaybackWindow> getPlaybackWindow() {
+    return _api.getPlaybackWindow();
+  }
+
+  Future<void> seekInPlaybackWindow(Duration position, {VideoPlaybackWindow? origin}) {
+    final bool includeOrigin = origin != null && origin.isKnown && origin.isDynamic;
+    return _api.seekInPlaybackWindow(
+      PlaybackWindowSeekRequest(
+        positionMs: position.inMilliseconds,
+        originWindowStartTimeMs: includeOrigin
+            ? origin.windowStartTime?.millisecondsSinceEpoch
+            : null,
+        originPeriodRevision: includeOrigin ? origin.periodRevision : null,
+        originPositionInFirstPeriodMs: includeOrigin ? origin.positionInFirstPeriodMs : null,
+      ),
+    );
+  }
+
+  Future<void> seekToLivePosition() {
+    return _api.seekToLivePosition();
+  }
+
+  Future<PlatformPlaybackCapabilities> getPlaybackCapabilities() {
+    return _api.getPlaybackCapabilities();
+  }
+
+  Future<void> setWakeMode(PlatformWakeMode mode) {
+    return _api.setWakeMode(mode);
+  }
+
+  Future<void> setAudioOffloadPreferences(PlatformAudioOffloadPreferences prefs) {
+    return _api.setAudioOffloadPreferences(prefs);
+  }
+
+  Future<void> setHandleAudioBecomingNoisy(bool enabled) {
+    return _api.setHandleAudioBecomingNoisy(enabled);
+  }
+
+  Future<void> setVideoTrackEnabled(bool enabled) {
+    return _api.setVideoTrackEnabled(enabled);
+  }
+
+  Future<void> setScrubbingModeEnabled(bool enabled) {
+    return _api.setScrubbingModeEnabled(enabled);
+  }
+
+  Future<void> setScrubbingModeParameters(PlatformScrubbingModeParameters parameters) {
+    return _api.setScrubbingModeParameters(parameters);
+  }
+
+  Future<void> setVideoChangeFrameRateStrategy(PlatformVideoFrameRateStrategy strategy) {
+    return _api.setVideoChangeFrameRateStrategy(strategy);
+  }
+
+  Future<void> setQualityConstraints(PlatformQualityConstraints constraints) {
+    return _api.setQualityConstraints(constraints);
+  }
+
+  Future<void> clearQualityConstraints() {
+    return _api.clearQualityConstraints();
+  }
+
   Future<void> dispose() async {
     _isDisposed = true;
     _bufferPollingTimer?.cancel();
+    _completePendingSelection(_audioTrackSelectionCompleter);
+    _audioTrackSelectionCompleter = null;
+    _completePendingSelection(_videoTrackSelectionCompleter);
+    _videoTrackSelectionCompleter = null;
+    _expectedVideoTrackId = null;
+    _completePendingSelection(_subtitleTrackSelectionCompleter);
+    _subtitleTrackSelectionCompleter = null;
+    _expectedSubtitleTrackId = null;
     await _eventSubscription.cancel();
+  }
+
+  void _completePendingSelection(Completer<void>? completer) {
+    if (completer != null && !completer.isCompleted) {
+      completer.complete();
+    }
   }
 
   void _setBuffering(bool buffering) {
@@ -593,6 +942,54 @@ class _PlayerInstance {
             event.selectedTrackId == _expectedVideoTrackId) {
           _videoTrackSelectionCompleter!.complete();
         }
+      case PlaybackWindowChangedEvent _:
+        _eventStreamController.add(
+          VideoEvent(
+            eventType: VideoEventType.playbackWindowChanged,
+            playbackWindow: playbackWindowFromPigeon(event.window),
+          ),
+        );
+      case SubtitleTracksChangedEvent _:
+        _eventStreamController.add(
+          VideoEvent(
+            eventType: VideoEventType.subtitleTracksChanged,
+            subtitleTracks: subtitleTracksFromPigeon(event.tracks),
+          ),
+        );
+      case SubtitleTrackChangedEvent _:
+        if (_subtitleTrackSelectionCompleter != null &&
+            !_subtitleTrackSelectionCompleter!.isCompleted &&
+            event.selectedTrackId == _expectedSubtitleTrackId) {
+          _subtitleTrackSelectionCompleter!.complete();
+        }
+      case SubtitleCuesChangedEvent _:
+        _eventStreamController.add(
+          VideoEvent(
+            eventType: VideoEventType.subtitleCuesChanged,
+            subtitleCues: subtitleCuesFromPigeon(event.cues),
+          ),
+        );
+      case EqualizerStateChangedEvent _:
+        _eventStreamController.add(
+          VideoEvent(
+            eventType: VideoEventType.equalizerStateChanged,
+            equalizerState: equalizerStateFromPigeon(event.state),
+          ),
+        );
+      case PlaybackCapabilitiesChangedEvent _:
+        _eventStreamController.add(
+          VideoEvent(
+            eventType: VideoEventType.playbackCapabilitiesChanged,
+            playbackCapabilities: playbackCapabilitiesFromPigeon(event.capabilities),
+          ),
+        );
+      case VideoTrackEnabledChangedEvent _:
+        _eventStreamController.add(
+          VideoEvent(
+            eventType: VideoEventType.videoTrackEnabledChanged,
+            isVideoTrackEnabled: event.isEnabled,
+          ),
+        );
     }
   }
 
