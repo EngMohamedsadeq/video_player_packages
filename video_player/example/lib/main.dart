@@ -10,13 +10,40 @@ library;
 
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:video_player/video_player.dart';
 
 import 'audio_tracks_demo.dart';
+import 'example_localizations.dart';
+import 'frame_extraction_main.dart';
 import 'video_tracks_demo.dart';
 
 void main() {
-  runApp(MaterialApp(home: _App()));
+  runApp(const _ExampleApp());
+}
+
+class _ExampleApp extends StatefulWidget {
+  const _ExampleApp();
+
+  @override
+  State<_ExampleApp> createState() => _ExampleAppState();
+}
+
+class _ExampleAppState extends State<_ExampleApp> {
+  bool _arabic = true;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExampleLanguage(
+      onToggle: () => setState(() => _arabic = !_arabic),
+      child: MaterialApp(
+        locale: Locale(_arabic ? 'ar' : 'en'),
+        supportedLocales: const <Locale>[Locale('ar'), Locale('en')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        home: _App(),
+      ),
+    );
+  }
 }
 
 class _App extends StatelessWidget {
@@ -27,12 +54,24 @@ class _App extends StatelessWidget {
       child: Scaffold(
         key: const ValueKey<String>('home_page'),
         appBar: AppBar(
-          title: const Text('Video player example'),
+          title: Text(tr(context, 'Video player example', 'مثال مشغّل الفيديو')),
           actions: <Widget>[
+            const ExampleLanguageButton(),
+            IconButton(
+              key: const ValueKey<String>('frame_extraction_demo'),
+              icon: const Icon(Icons.image_search),
+              tooltip: tr(context, 'Frame extraction', 'استخراج الإطارات'),
+              onPressed: () {
+                Navigator.push<void>(
+                  context,
+                  MaterialPageRoute<void>(builder: (_) => const FrameExtractionDemo()),
+                );
+              },
+            ),
             IconButton(
               key: const ValueKey<String>('video_tracks_demo'),
               icon: const Icon(Icons.high_quality),
-              tooltip: 'Video Tracks Demo',
+              tooltip: tr(context, 'Video Tracks Demo', 'مسارات الفيديو'),
               onPressed: () {
                 Navigator.push<VideoTracksDemo>(
                   context,
@@ -45,6 +84,7 @@ class _App extends StatelessWidget {
             IconButton(
               key: const ValueKey<String>('push_tab'),
               icon: const Icon(Icons.navigation),
+              tooltip: tr(context, 'Play and return', 'التشغيل والعودة'),
               onPressed: () {
                 Navigator.push<_PlayerVideoAndPopPage>(
                   context,
@@ -57,7 +97,7 @@ class _App extends StatelessWidget {
             IconButton(
               key: const ValueKey<String>('audio_tracks_demo'),
               icon: const Icon(Icons.audiotrack),
-              tooltip: 'Audio Tracks Demo',
+              tooltip: tr(context, 'Audio Tracks Demo', 'مسارات الصوت'),
               onPressed: () {
                 Navigator.push<AudioTracksDemo>(
                   context,
@@ -68,12 +108,12 @@ class _App extends StatelessWidget {
               },
             ),
           ],
-          bottom: const TabBar(
+          bottom: TabBar(
             isScrollable: true,
             tabs: <Widget>[
-              Tab(icon: Icon(Icons.cloud), text: 'Remote'),
-              Tab(icon: Icon(Icons.insert_drive_file), text: 'Asset'),
-              Tab(icon: Icon(Icons.list), text: 'List example'),
+              Tab(icon: const Icon(Icons.cloud), text: tr(context, 'Remote', 'فيديو شبكي')),
+              Tab(icon: const Icon(Icons.insert_drive_file), text: tr(context, 'Asset', 'فيديو مضمّن')),
+              Tab(icon: const Icon(Icons.list), text: tr(context, 'List example', 'مثال القائمة')),
             ],
           ),
         ),
@@ -122,9 +162,9 @@ class _ViewTypeTabBarState extends State<_ViewTypeTabBar> with SingleTickerProvi
         TabBar(
           controller: _tabController,
           isScrollable: true,
-          tabs: const <Widget>[
-            Tab(icon: Icon(Icons.texture), text: 'Texture view'),
-            Tab(icon: Icon(Icons.construction), text: 'Platform view'),
+          tabs: <Widget>[
+            Tab(icon: const Icon(Icons.texture), text: tr(context, 'Texture view', 'عرض Texture')),
+            Tab(icon: const Icon(Icons.construction), text: tr(context, 'Platform view', 'عرض أصلي')),
           ],
         ),
         Expanded(
@@ -150,19 +190,19 @@ class _ButterFlyAssetVideoInList extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView(
       children: <Widget>[
-        const _ExampleCard(title: 'Item a'),
-        const _ExampleCard(title: 'Item b'),
-        const _ExampleCard(title: 'Item c'),
-        const _ExampleCard(title: 'Item d'),
-        const _ExampleCard(title: 'Item e'),
-        const _ExampleCard(title: 'Item f'),
-        const _ExampleCard(title: 'Item g'),
+        _ExampleCard(title: tr(context, 'Item a', 'عنصر a')),
+        _ExampleCard(title: tr(context, 'Item b', 'عنصر b')),
+        _ExampleCard(title: tr(context, 'Item c', 'عنصر c')),
+        _ExampleCard(title: tr(context, 'Item d', 'عنصر d')),
+        _ExampleCard(title: tr(context, 'Item e', 'عنصر e')),
+        _ExampleCard(title: tr(context, 'Item f', 'عنصر f')),
+        _ExampleCard(title: tr(context, 'Item g', 'عنصر g')),
         Card(
           child: Column(
             children: <Widget>[
               Column(
                 children: <Widget>[
-                  const ListTile(leading: Icon(Icons.cake), title: Text('Video video')),
+                  ListTile(leading: const Icon(Icons.cake), title: Text(tr(context, 'Video', 'فيديو'))),
                   Stack(
                     alignment: FractionalOffset.bottomRight + const FractionalOffset(-0.1, -0.1),
                     children: <Widget>[
@@ -175,11 +215,11 @@ class _ButterFlyAssetVideoInList extends StatelessWidget {
             ],
           ),
         ),
-        const _ExampleCard(title: 'Item h'),
-        const _ExampleCard(title: 'Item i'),
-        const _ExampleCard(title: 'Item j'),
-        const _ExampleCard(title: 'Item k'),
-        const _ExampleCard(title: 'Item l'),
+        _ExampleCard(title: tr(context, 'Item h', 'عنصر h')),
+        _ExampleCard(title: tr(context, 'Item i', 'عنصر i')),
+        _ExampleCard(title: tr(context, 'Item j', 'عنصر j')),
+        _ExampleCard(title: tr(context, 'Item k', 'عنصر k')),
+        _ExampleCard(title: tr(context, 'Item l', 'عنصر l')),
       ],
     );
   }
@@ -205,13 +245,13 @@ class _ExampleCard extends StatelessWidget {
               spacing: 8.0,
               children: <Widget>[
                 TextButton(
-                  child: const Text('BUY TICKETS'),
+                  child: Text(tr(context, 'BUY TICKETS', 'شراء التذاكر')),
                   onPressed: () {
                     /* ... */
                   },
                 ),
                 TextButton(
-                  child: const Text('SELL TICKETS'),
+                  child: Text(tr(context, 'SELL TICKETS', 'بيع التذاكر')),
                   onPressed: () {
                     /* ... */
                   },
@@ -265,7 +305,7 @@ class _ButterFlyAssetVideoState extends State<_ButterFlyAssetVideo> {
       child: Column(
         children: <Widget>[
           Container(padding: const EdgeInsets.only(top: 20.0)),
-          const Text('With assets mp4'),
+          Text(tr(context, 'With assets mp4', 'فيديو MP4 مضمّن')),
           Container(
             padding: const EdgeInsets.all(20),
             child: AspectRatio(
@@ -334,7 +374,7 @@ class _BumbleBeeRemoteVideoState extends State<_BumbleBeeRemoteVideo> {
       child: Column(
         children: <Widget>[
           Container(padding: const EdgeInsets.only(top: 20.0)),
-          const Text('With remote mp4'),
+          Text(tr(context, 'With remote mp4', 'فيديو MP4 من الإنترنت')),
           Container(
             padding: const EdgeInsets.all(20),
             child: AspectRatio(
@@ -392,14 +432,14 @@ class _ControlsOverlay extends StatelessWidget {
           reverseDuration: const Duration(milliseconds: 200),
           child: controller.value.isPlaying
               ? const SizedBox.shrink()
-              : const ColoredBox(
+              : ColoredBox(
                   color: Colors.black26,
                   child: Center(
                     child: Icon(
                       Icons.play_arrow,
                       color: Colors.white,
                       size: 100.0,
-                      semanticLabel: 'Play',
+                      semanticLabel: tr(context, 'Play', 'تشغيل'),
                     ),
                   ),
                 ),
@@ -413,7 +453,7 @@ class _ControlsOverlay extends StatelessWidget {
           alignment: Alignment.topLeft,
           child: PopupMenuButton<Duration>(
             initialValue: controller.value.captionOffset,
-            tooltip: 'Caption Offset',
+            tooltip: tr(context, 'Caption Offset', 'إزاحة الترجمة'),
             onSelected: (Duration delay) {
               controller.setCaptionOffset(delay);
             },
@@ -442,7 +482,7 @@ class _ControlsOverlay extends StatelessWidget {
           alignment: Alignment.topRight,
           child: PopupMenuButton<double>(
             initialValue: controller.value.playbackSpeed,
-            tooltip: 'Playback speed',
+            tooltip: tr(context, 'Playback speed', 'سرعة التشغيل'),
             onSelected: (double speed) {
               controller.setPlaybackSpeed(speed);
             },
@@ -516,7 +556,7 @@ class _PlayerVideoAndPopPageState extends State<_PlayerVideoAndPopPage> {
                 child: VideoPlayer(_videoPlayerController),
               );
             } else {
-              return const Text('waiting for video to load');
+              return Text(tr(context, 'waiting for video to load', 'جارٍ تحميل الفيديو'));
             }
           },
         ),
