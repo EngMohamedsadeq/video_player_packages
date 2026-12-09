@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 
@@ -43,6 +44,56 @@ class AndroidVideoPlayer extends VideoPlayerPlatform {
   final Stream<PlatformVideoEvent> Function(String streamIdentifier) _videoEventStreamProvider;
 
   final Map<int, _PlayerInstance> _players = <int, _PlayerInstance>{};
+
+  MethodChannel _frameChannel(int playerId) => MethodChannel(
+    'plugins.flutter.dev/video_player_android/frame_extraction/$playerId',
+  );
+
+  @override
+  bool isFrameExtractionSupportAvailable() => true;
+
+  @override
+  Future<bool> isFrameExtractionSupported(int playerId) async {
+    if (!_players.containsKey(playerId)) {
+      return false;
+    }
+    try {
+      return await _frameChannel(playerId).invokeMethod<bool>('isSupported') ?? false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
+  @override
+  Future<Uint8List?> getFrameAt(
+    int playerId,
+    Duration position, {
+    int maxWidth = 240,
+    int maxHeight = 240,
+    int quality = 80,
+  }) async {
+    if (!_players.containsKey(playerId)) {
+      return null;
+    }
+    try {
+      final Uint8List? frame = await _frameChannel(playerId).invokeMethod<Uint8List>(
+        'getFrameAt',
+        <String, int>{
+          'positionMs': position.inMilliseconds,
+          'maxWidth': maxWidth,
+          'maxHeight': maxHeight,
+          'quality': quality,
+        },
+      );
+      return _players.containsKey(playerId) ? frame : null;
+    } on MissingPluginException {
+      return null;
+    } on PlatformException {
+      return null;
+    }
+  }
 
   /// Registers this class as the default instance of [PathProviderPlatform].
   static void registerWith() {
