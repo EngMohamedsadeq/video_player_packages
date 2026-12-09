@@ -53,6 +53,22 @@ abstract class VideoPlayerPlatform extends PlatformInterface {
     throw UnimplementedError('init() has not been implemented.');
   }
 
+  /// Whether this platform implements frame extraction.
+  bool isFrameExtractionSupportAvailable() => false;
+
+  /// Whether the current source is eligible for frame extraction.
+  Future<bool> isFrameExtractionSupported(int playerId) async => false;
+
+  /// Returns a JPEG frame near the requested position, or null if unavailable.
+  /// Must not seek the active player.
+  Future<Uint8List?> getFrameAt(
+    int playerId,
+    Duration position, {
+    int maxWidth = 240,
+    int maxHeight = 240,
+    int quality = 80,
+  }) async => null;
+
   /// Clears one video.
   Future<void> dispose(int playerId) {
     throw UnimplementedError('dispose() has not been implemented.');
