@@ -6,6 +6,8 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
+import 'example_localizations.dart';
+
 /// A demo page that showcases video track (quality) selection functionality.
 class VideoTracksDemo extends StatefulWidget {
   /// Creates a VideoTracksDemo widget.
@@ -19,7 +21,7 @@ class _VideoTracksDemoState extends State<VideoTracksDemo> {
   VideoPlayerController? _controller;
   List<VideoTrack> _videoTracks = <VideoTrack>[];
   bool _isLoading = false;
-  String? _error;
+  ExampleMessage? _error;
   bool _isAutoQuality = true;
 
   // Track previous state to detect relevant changes
@@ -78,7 +80,7 @@ class _VideoTracksDemoState extends State<VideoTracksDemo> {
         return;
       }
       setState(() {
-        _error = 'Failed to initialize video: $e';
+        _error = (en: 'Failed to initialize video: $e', ar: 'تعذر تهيئة الفيديو: $e');
         _isLoading = false;
       });
     }
@@ -96,7 +98,7 @@ class _VideoTracksDemoState extends State<VideoTracksDemo> {
         return;
       }
       setState(() {
-        _error = 'Video track selection is not supported on this platform.';
+        _error = (en: 'Video track selection is not supported on this platform.', ar: 'اختيار مسار الفيديو غير مدعوم على هذه المنصة.');
         _videoTracks = <VideoTrack>[];
       });
       return;
@@ -115,7 +117,7 @@ class _VideoTracksDemoState extends State<VideoTracksDemo> {
         return;
       }
       setState(() {
-        _error = 'Failed to load video tracks: $e';
+        _error = (en: 'Failed to load video tracks: $e', ar: 'تعذر تحميل مسارات الفيديو: $e');
       });
     }
   }
@@ -142,14 +144,14 @@ class _VideoTracksDemoState extends State<VideoTracksDemo> {
         return;
       }
       final message = track == null
-          ? 'Switched to automatic quality'
-          : 'Selected video track: ${_getTrackLabel(track)}';
+          ? tr(context, 'Switched to automatic quality', 'تم التبديل إلى الجودة التلقائية')
+          : tr(context, 'Selected video track: ${_getTrackLabel(track)}', 'تم اختيار مسار الفيديو: ${_getTrackLabel(track)}');
       scaffoldMessenger.showSnackBar(SnackBar(content: Text(message)));
     } catch (e) {
       if (!mounted) {
         return;
       }
-      scaffoldMessenger.showSnackBar(SnackBar(content: Text('Failed to select video track: $e')));
+      scaffoldMessenger.showSnackBar(SnackBar(content: Text(tr(context, 'Failed to select video track: $e', 'تعذر اختيار مسار الفيديو: $e'))));
     }
   }
 
@@ -163,12 +165,12 @@ class _VideoTracksDemoState extends State<VideoTracksDemo> {
     if (track.height != null) {
       return '${track.height}p';
     }
-    return 'Track ${track.id}';
+    return tr(context, 'Track ${track.id}', 'مسار ${track.id}');
   }
 
   String _formatBitrate(int? bitrate) {
     if (bitrate == null) {
-      return 'Unknown';
+      return tr(context, 'Unknown', 'غير معروف');
     }
     if (bitrate >= 1000000) {
       return '${(bitrate / 1000000).toStringAsFixed(2)} Mbps';
@@ -215,8 +217,9 @@ class _VideoTracksDemoState extends State<VideoTracksDemo> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Video Tracks Demo'),
+        title: Text(tr(context, 'Video Tracks Demo', 'اختبار مسارات الفيديو')),
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        actions: const <Widget>[ExampleLanguageButton()],
       ),
       body: Column(
         children: <Widget>[
@@ -225,13 +228,13 @@ class _VideoTracksDemoState extends State<VideoTracksDemo> {
             padding: const EdgeInsets.all(16.0),
             child: DropdownMenu<int>(
               initialSelection: _selectedVideoIndex,
-              label: const Text('Select Video'),
+              label: Text(tr(context, 'Select Video', 'اختيار الفيديو')),
               inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
               dropdownMenuEntries: _sampleVideos.indexed.map(((int, String) record) {
                 final (index, url) = record;
                 final label = url.contains('.m3u8')
-                    ? 'HLS Stream ${index + 1}'
-                    : 'MP4 Video ${index + 1}';
+                    ? tr(context, 'HLS Stream ${index + 1}', 'بث HLS ${index + 1}')
+                    : tr(context, 'MP4 Video ${index + 1}', 'فيديو MP4 ${index + 1}');
                 return DropdownMenuEntry<int>(value: index, label: label);
               }).toList(),
               onSelected: (int? value) {
@@ -257,7 +260,7 @@ class _VideoTracksDemoState extends State<VideoTracksDemo> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: _loadVideoTracks,
-        tooltip: 'Refresh Video Tracks',
+        tooltip: tr(context, 'Refresh Video Tracks', 'تحديث مسارات الفيديو'),
         child: const Icon(Icons.refresh),
       ),
     );
@@ -278,13 +281,13 @@ class _VideoTracksDemoState extends State<VideoTracksDemo> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
               child: Text(
-                _error!,
+                translateMessage(context, _error!),
                 style: const TextStyle(color: Colors.white),
                 textAlign: TextAlign.center,
               ),
             ),
             const SizedBox(height: 16),
-            ElevatedButton(onPressed: _initializeVideo, child: const Text('Retry')),
+            ElevatedButton(onPressed: _initializeVideo, child: Text(tr(context, 'Retry', 'إعادة المحاولة'))),
           ],
         ),
       );
@@ -307,8 +310,8 @@ class _VideoTracksDemoState extends State<VideoTracksDemo> {
       );
     }
 
-    return const Center(
-      child: Text('No video loaded', style: TextStyle(color: Colors.white)),
+    return Center(
+      child: Text(tr(context, 'No video loaded', 'لم يُحمّل فيديو'), style: const TextStyle(color: Colors.white)),
     );
   }
 
@@ -346,7 +349,7 @@ class _VideoTracksDemoState extends State<VideoTracksDemo> {
               const Icon(Icons.high_quality),
               const SizedBox(width: 8),
               Text(
-                'Video Tracks (${_videoTracks.length})',
+                tr(context, 'Video Tracks (${_videoTracks.length})', 'مسارات الفيديو (${_videoTracks.length})'),
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
             ],
@@ -362,10 +365,10 @@ class _VideoTracksDemoState extends State<VideoTracksDemo> {
                 child: Icon(_isAutoQuality ? Icons.check : Icons.auto_awesome, color: Colors.white),
               ),
               title: Text(
-                'Automatic Quality',
+                tr(context, 'Automatic Quality', 'جودة تلقائية'),
                 style: TextStyle(fontWeight: _isAutoQuality ? FontWeight.bold : FontWeight.normal),
               ),
-              subtitle: const Text('Let the player choose the best quality'),
+              subtitle: Text(tr(context, 'Let the player choose the best quality', 'دع المشغّل يختار أفضل جودة')),
               trailing: _isAutoQuality
                   ? const Icon(Icons.radio_button_checked, color: Colors.blue)
                   : const Icon(Icons.radio_button_unchecked),
@@ -376,12 +379,12 @@ class _VideoTracksDemoState extends State<VideoTracksDemo> {
           const SizedBox(height: 8),
 
           if (_videoTracks.isEmpty && _error == null)
-            const Expanded(
+            Expanded(
               child: Center(
                 child: Text(
-                  'No video tracks available.\nTry loading an HLS stream with multiple quality levels.',
+                  tr(context, 'No video tracks available.\nTry loading an HLS stream with multiple quality levels.', 'لا توجد مسارات فيديو.\nجرّب بث HLS بعدة مستويات جودة.'),
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 16, color: Colors.grey),
+                  style: const TextStyle(fontSize: 16, color: Colors.grey),
                 ),
               ),
             )
@@ -389,7 +392,7 @@ class _VideoTracksDemoState extends State<VideoTracksDemo> {
             Expanded(
               child: Center(
                 child: Text(
-                  _error!,
+                  translateMessage(context, _error!),
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 16, color: Colors.orange),
                 ),
@@ -427,13 +430,13 @@ class _VideoTracksDemoState extends State<VideoTracksDemo> {
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text('ID: ${track.id}'),
+            Text(tr(context, 'ID: ${track.id}', 'المعرّف: ${track.id}')),
             if (track.width != null && track.height != null)
-              Text('Resolution: ${track.width}x${track.height}'),
-            Text('Bitrate: ${_formatBitrate(track.bitrate)}'),
+              Text(tr(context, 'Resolution: ${track.width}x${track.height}', 'الدقة: ${track.width}x${track.height}')),
+            Text(tr(context, 'Bitrate: ${_formatBitrate(track.bitrate)}', 'معدل البت: ${_formatBitrate(track.bitrate)}')),
             if (track.frameRate != null)
-              Text('Frame Rate: ${track.frameRate!.toStringAsFixed(2)} fps'),
-            if (track.codec != null) Text('Codec: ${track.codec}'),
+              Text(tr(context, 'Frame Rate: ${track.frameRate!.toStringAsFixed(2)} fps', 'معدل الإطارات: ${track.frameRate!.toStringAsFixed(2)} fps')),
+            if (track.codec != null) Text(tr(context, 'Codec: ${track.codec}', 'الترميز: ${track.codec}')),
           ],
         ),
         trailing: isSelected
