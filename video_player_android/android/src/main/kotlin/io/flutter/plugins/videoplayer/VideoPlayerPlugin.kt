@@ -13,6 +13,7 @@ import io.flutter.Log
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.embedding.engine.plugins.FlutterPlugin.FlutterPluginBinding
 import io.flutter.plugin.common.BinaryMessenger
+import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugins.videoplayer.AndroidVideoPlayerApi.Companion.setUp
 import io.flutter.plugins.videoplayer.VideoPlayerInstanceApi.Companion.setUp
 import io.flutter.plugins.videoplayer.platformview.PlatformVideoViewFactory
@@ -124,6 +125,7 @@ class VideoPlayerPlugin
             videoAsset,
             playerOptions)
 
+    videoPlayer.configureFrameExtraction(options.httpHeaders.isNotEmpty())
     registerPlayerInstance(videoPlayer, id, flutterState.binaryMessenger)
     return id
   }
@@ -147,6 +149,7 @@ class VideoPlayerPlugin
             videoAsset,
             playerOptions)
 
+    videoPlayer.configureFrameExtraction(options.httpHeaders.isNotEmpty())
     registerPlayerInstance(videoPlayer, id, flutterState.binaryMessenger)
     return TexturePlayerIds(id, handle.id())
   }
@@ -190,7 +193,30 @@ class VideoPlayerPlugin
     // disposed.
     val channelSuffix = id.toString()
     setUp(messenger, player, channelSuffix)
-    player.setDisposeHandler { VideoPlayerInstanceApi.setUp(messenger, null, channelSuffix) }
+    val frameChannel = MethodChannel(
+        messenger, "plugins.flutter.dev/video_player_android/frame_extraction/$channelSuffix")
+    frameChannel.setMethodCallHandler { call, result ->
+      when (call.method) {
+        "isSupported" -> result.success(player.supportsFrameExtraction())
+        "getFrameAt" -> {
+          val position = call.argument<Number>("positionMs")?.toLong()
+          val width = call.argument<Number>("maxWidth")?.toInt()
+          val height = call.argument<Number>("maxHeight")?.toInt()
+          val quality = call.argument<Number>("quality")?.toInt()
+          if (position == null || position < 0 || width == null || width !in 1..1920 ||
+              height == null || height !in 1..1920 || quality == null || quality !in 0..100) {
+            result.error("invalid-frame-options", "Invalid frame extraction arguments", null)
+          } else {
+            player.getFrameAt(position, width, height, quality) { result.success(it) }
+          }
+        }
+        else -> result.notImplemented()
+      }
+    }
+    player.setDisposeHandler {
+      frameChannel.setMethodCallHandler(null)
+      VideoPlayerInstanceApi.setUp(messenger, null, channelSuffix)
+    }
 
     videoPlayers.put(id, player)
   }
