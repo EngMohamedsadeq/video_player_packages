@@ -10,50 +10,16 @@ import 'dart:io';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:video_player/video_player.dart';
 
-void main() {
-  runApp(const _BenchmarkApp());
-}
+import 'example_localizations.dart';
 
-class _BenchmarkApp extends StatefulWidget {
-  const _BenchmarkApp();
-
-  @override
-  State<_BenchmarkApp> createState() => _BenchmarkAppState();
-}
-
-class _BenchmarkAppState extends State<_BenchmarkApp> {
-  bool _arabic = true;
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      locale: Locale(_arabic ? 'ar' : 'en'),
-      supportedLocales: const <Locale>[Locale('ar'), Locale('en')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      home: FrameExtractionDemo(
-        arabic: _arabic,
-        onLanguageChanged: () => setState(() => _arabic = !_arabic),
-      ),
-    );
-  }
-}
-
-typedef _Message = ({String en, String ar});
+typedef _Message = ExampleMessage;
 
 /// Standalone benchmark: only one playback controller, with no thumbnail cache.
 /// The slider requests previews independently of the actual playback position.
 class FrameExtractionDemo extends StatefulWidget {
-  const FrameExtractionDemo({
-    super.key,
-    required this.arabic,
-    required this.onLanguageChanged,
-  });
-
-  final bool arabic;
-  final VoidCallback onLanguageChanged;
+  const FrameExtractionDemo({super.key});
 
   @override
   State<FrameExtractionDemo> createState() => _FrameExtractionDemoState();
@@ -68,7 +34,7 @@ class _FrameExtractionDemoState extends State<FrameExtractionDemo> {
   _Message _source = (en: '', ar: '');
   _Message? _error;
 
-  String _t(String en, String ar) => widget.arabic ? ar : en;
+  String _t(String en, String ar) => tr(context, en, ar);
 
   String _message(_Message message) => _t(message.en, message.ar);
   bool _loading = false;
@@ -359,10 +325,7 @@ class _FrameExtractionDemoState extends State<FrameExtractionDemo> {
       appBar: AppBar(
         title: Text(_t('Frame extraction benchmark', 'اختبار استخراج الإطارات')),
         actions: <Widget>[
-          TextButton(
-            onPressed: widget.onLanguageChanged,
-            child: Text(_t('العربية', 'English')),
-          ),
+          const ExampleLanguageButton(),
         ],
       ),
       body: SafeArea(
