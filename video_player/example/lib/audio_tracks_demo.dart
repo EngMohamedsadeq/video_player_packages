@@ -8,6 +8,8 @@ import 'dart:collection';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
+import 'example_localizations.dart';
+
 /// A demo page that showcases audio track functionality.
 class AudioTracksDemo extends StatefulWidget {
   /// Creates an AudioTracksDemo widget.
@@ -21,7 +23,7 @@ class _AudioTracksDemoState extends State<AudioTracksDemo> {
   VideoPlayerController? _controller;
   List<VideoAudioTrack> _audioTracks = <VideoAudioTrack>[];
   bool _isLoading = false;
-  String? _error;
+  ExampleMessage? _error;
 
   // Track previous state to detect relevant changes
   bool _wasPlaying = false;
@@ -77,7 +79,7 @@ class _AudioTracksDemoState extends State<AudioTracksDemo> {
         return;
       }
       setState(() {
-        _error = 'Failed to initialize video: $e';
+        _error = (en: 'Failed to initialize video: $e', ar: 'تعذر تهيئة الفيديو: $e');
         _isLoading = false;
       });
     }
@@ -102,7 +104,7 @@ class _AudioTracksDemoState extends State<AudioTracksDemo> {
         return;
       }
       setState(() {
-        _error = 'Failed to load audio tracks: $e';
+        _error = (en: 'Failed to load audio tracks: $e', ar: 'تعذر تحميل مسارات الصوت: $e');
       });
     }
   }
@@ -124,14 +126,14 @@ class _AudioTracksDemoState extends State<AudioTracksDemo> {
       }
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Selected audio track: $trackId')));
+      ).showSnackBar(SnackBar(content: Text(tr(context, 'Selected audio track: $trackId', 'تم اختيار مسار الصوت: $trackId'))));
     } catch (e) {
       if (!mounted) {
         return;
       }
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Failed to select audio track: $e')));
+      ).showSnackBar(SnackBar(content: Text(tr(context, 'Failed to select audio track: $e', 'تعذر اختيار مسار الصوت: $e'))));
     }
   }
 
@@ -172,8 +174,9 @@ class _AudioTracksDemoState extends State<AudioTracksDemo> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Audio Tracks Demo'),
+        title: Text(tr(context, 'Audio Tracks Demo', 'اختبار مسارات الصوت')),
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        actions: const <Widget>[ExampleLanguageButton()],
       ),
       body: Column(
         children: <Widget>[
@@ -182,11 +185,11 @@ class _AudioTracksDemoState extends State<AudioTracksDemo> {
             padding: const EdgeInsets.all(16.0),
             child: DropdownMenu<int>(
               initialSelection: _selectedVideoIndex,
-              label: const Text('Select Video'),
+              label: Text(tr(context, 'Select Video', 'اختيار الفيديو')),
               inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
               dropdownMenuEntries: _sampleVideos.indexed.map(((int, String) record) {
                 final (int index, _) = record;
-                return DropdownMenuEntry<int>(value: index, label: 'Video ${index + 1}');
+                return DropdownMenuEntry<int>(value: index, label: tr(context, 'Video ${index + 1}', 'فيديو ${index + 1}'));
               }).toList(),
               onSelected: (int? value) {
                 // value is null when the menu is dismissed without selection
@@ -212,7 +215,7 @@ class _AudioTracksDemoState extends State<AudioTracksDemo> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: _loadAudioTracks,
-        tooltip: 'Refresh Audio Tracks',
+        tooltip: tr(context, 'Refresh Audio Tracks', 'تحديث مسارات الصوت'),
         child: const Icon(Icons.refresh),
       ),
     );
@@ -236,7 +239,7 @@ class _AudioTracksDemoState extends State<AudioTracksDemo> {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
-            ElevatedButton(onPressed: _initializeVideo, child: const Text('Retry')),
+            ElevatedButton(onPressed: _initializeVideo, child: Text(tr(context, 'Retry', 'إعادة المحاولة'))),
           ],
         ),
       );
@@ -253,8 +256,8 @@ class _AudioTracksDemoState extends State<AudioTracksDemo> {
       );
     }
 
-    return const Center(
-      child: Text('No video loaded', style: TextStyle(color: Colors.white)),
+    return Center(
+      child: Text(tr(context, 'No video loaded', 'لم يُحمّل فيديو'), style: const TextStyle(color: Colors.white)),
     );
   }
 
@@ -292,7 +295,7 @@ class _AudioTracksDemoState extends State<AudioTracksDemo> {
               const Icon(Icons.audiotrack),
               const SizedBox(width: 8),
               Text(
-                'Audio Tracks (${_audioTracks.length})',
+                tr(context, 'Audio Tracks (${_audioTracks.length})', 'مسارات الصوت (${_audioTracks.length})'),
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
             ],
@@ -300,12 +303,12 @@ class _AudioTracksDemoState extends State<AudioTracksDemo> {
           const SizedBox(height: 16),
 
           if (_audioTracks.isEmpty)
-            const Expanded(
+            Expanded(
               child: Center(
                 child: Text(
-                  'No audio tracks available.\nTry loading a video with multiple audio tracks.',
+                  tr(context, 'No audio tracks available.\nTry loading a video with multiple audio tracks.', 'لا توجد مسارات صوتية.\nجرّب فيديو يحتوي على عدة مسارات صوتية.'),
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 16, color: Colors.grey),
+                  style: const TextStyle(fontSize: 16, color: Colors.grey),
                 ),
               ),
             )
@@ -333,18 +336,18 @@ class _AudioTracksDemoState extends State<AudioTracksDemo> {
           child: Icon(track.isSelected ? Icons.check : Icons.audiotrack, color: Colors.white),
         ),
         title: Text(
-          track.label?.isNotEmpty ?? false ? track.label! : 'Track ${track.id}',
+          track.label?.isNotEmpty ?? false ? track.label! : tr(context, 'Track ${track.id}', 'مسار ${track.id}'),
           style: TextStyle(fontWeight: track.isSelected ? FontWeight.bold : FontWeight.normal),
         ),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text('ID: ${track.id}'),
-            if (track.language != null) Text('Language: ${track.language}'),
-            if (track.codec != null) Text('Codec: ${track.codec}'),
-            if (track.bitrate != null) Text('Bitrate: ${track.bitrate} bps'),
-            if (track.sampleRate != null) Text('Sample Rate: ${track.sampleRate} Hz'),
-            if (track.channelCount != null) Text('Channels: ${track.channelCount}'),
+            Text(tr(context, 'ID: ${track.id}', 'المعرّف: ${track.id}')),
+            if (track.language != null) Text(tr(context, 'Language: ${track.language}', 'اللغة: ${track.language}')),
+            if (track.codec != null) Text(tr(context, 'Codec: ${track.codec}', 'الترميز: ${track.codec}')),
+            if (track.bitrate != null) Text(tr(context, 'Bitrate: ${track.bitrate} bps', 'معدل البت: ${track.bitrate} bps')),
+            if (track.sampleRate != null) Text(tr(context, 'Sample Rate: ${track.sampleRate} Hz', 'معدل العينة: ${track.sampleRate} Hz')),
+            if (track.channelCount != null) Text(tr(context, 'Channels: ${track.channelCount}', 'القنوات: ${track.channelCount}')),
           ],
         ),
         trailing: track.isSelected
