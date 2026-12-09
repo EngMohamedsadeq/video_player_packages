@@ -1549,6 +1549,63 @@ class VideoPlayerController extends ValueNotifier<VideoPlayerValue> {
     await _refreshPosition();
   }
 
+  /// Whether the platform implements video frame extraction.
+  bool isFrameExtractionSupportAvailable() =>
+      _videoPlayerPlatform.isFrameExtractionSupportAvailable();
+
+  /// Whether the initialized source is eligible for frame extraction.
+  Future<bool> isFrameExtractionSupported() async {
+    if (_isDisposedOrNotInitialized ||
+        !isFrameExtractionSupportAvailable() ||
+        value.hasError ||
+        value.playbackWindow.isLive ||
+        value.playbackWindow.isDynamic) {
+      return false;
+    }
+    final bool supported =
+        await _videoPlayerPlatform.isFrameExtractionSupported(_playerId);
+    return !_isDisposedOrNotInitialized && supported;
+  }
+
+  /// Extracts a JPEG preview near [position] without seeking the active player.
+  ///
+  /// Preserves aspect ratio within [maxWidth] and [maxHeight] (1–1920 pixels).
+  /// [quality] is between 0 and 100. May select a nearby keyframe.
+  /// Returns null for unsupported sources, busy extractors, decoding errors,
+  /// timeouts, or disposed controllers. Live streams are not supported.
+  Future<Uint8List?> getFrameAt(
+    Duration position, {
+    int maxWidth = 240,
+    int maxHeight = 240,
+    int quality = 80,
+  }) async {
+    if (position.isNegative) {
+      throw ArgumentError.value(position, 'position', 'Must not be negative');
+    }
+    RangeError.checkValueInInterval(maxWidth, 1, 1920, 'maxWidth');
+    RangeError.checkValueInInterval(maxHeight, 1, 1920, 'maxHeight');
+    RangeError.checkValueInInterval(quality, 0, 100, 'quality');
+    if (_isDisposedOrNotInitialized ||
+        !isFrameExtractionSupportAvailable() ||
+        value.hasError ||
+        value.duration <= Duration.zero ||
+        value.playbackWindow.isLive ||
+        value.playbackWindow.isDynamic) {
+      return null;
+    }
+    final Duration target = position >= value.duration
+        ? value.duration - const Duration(milliseconds: 1)
+        : position;
+    final Uint8List? frame = await _videoPlayerPlatform.getFrameAt(
+      _playerId,
+      target.isNegative ? Duration.zero : target,
+      maxWidth: maxWidth,
+      maxHeight: maxHeight,
+      quality: quality,
+    );
+    return _isDisposedOrNotInitialized ? null : frame;
+  }
+
   /// Whether runtime Media3 playback engine controls (wake mode, audio offload,
   /// scrubbing mode, frame-rate strategy, video disabling, and adaptive quality
   /// limits) are supported on this platform.
