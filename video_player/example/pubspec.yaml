@@ -10,6 +10,8 @@ dependencies:
   file_selector: ^1.1.0
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   video_player:
     # When depending on this package from a real application you should use:
     #   video_player: ^x.y.z
