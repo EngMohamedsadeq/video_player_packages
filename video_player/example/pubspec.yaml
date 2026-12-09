@@ -3,10 +3,11 @@ description: Demonstrates how to use the video_player plugin.
 publish_to: none
 
 environment:
-  sdk: ^3.11.0
-  flutter: ">=3.41.0"
+  sdk: ^3.12.0
+  flutter: ">=3.44.0"
 
 dependencies:
+  file_selector: ^1.1.0
   flutter:
     sdk: flutter
   video_player:
@@ -16,6 +17,12 @@ dependencies:
     # The example app is bundled with the plugin so we use a path dependency on
     # the parent directory to use the current plugin's version.
     path: ../
+
+dependency_overrides:
+  video_player_android:
+    path: ../../video_player_android
+  video_player_platform_interface:
+    path: ../../video_player_platform_interface
 
 dev_dependencies:
   build_runner: ^2.1.10
