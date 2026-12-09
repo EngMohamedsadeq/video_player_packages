@@ -47,6 +47,51 @@ constructor(
 
   private val mainHandler = Handler(Looper.getMainLooper())
   private var isDisposed = false
+  private val frameContext = appContext?.applicationContext ?: appContext
+  private val frameMediaItem = mediaItem
+  private var frameExtractor: VideoFrameExtractor? = null
+  private var frameNetworkAllowed = false
+
+  fun configureFrameExtraction(hasCustomHeaders: Boolean) {
+    frameNetworkAllowed = !hasCustomHeaders
+  }
+
+  @OptIn(UnstableApi::class)
+  fun supportsFrameExtraction(): Boolean {
+    if (isDisposed || frameContext == null || !exoPlayer.isCurrentMediaItemSeekable ||
+        exoPlayer.isCurrentMediaItemLive || exoPlayer.isCurrentMediaItemDynamic ||
+        exoPlayer.videoSize.width <= 0 || exoPlayer.videoSize.height <= 0) {
+      return false
+    }
+    val config = frameMediaItem.localConfiguration ?: return false
+    if (config.drmConfiguration != null) return false
+    val uri = config.uri
+    val progressive = androidx.media3.common.util.Util.inferContentTypeForUriAndMimeType(
+        uri, config.mimeType) == C.CONTENT_TYPE_OTHER
+    return progressive && when (uri.scheme?.lowercase()) {
+      "file", "content", "asset" -> true
+      "http", "https" -> frameNetworkAllowed
+      else -> false
+    }
+  }
+
+  @OptIn(UnstableApi::class)
+  fun getFrameAt(
+      positionMs: Long, maxWidth: Int, maxHeight: Int, quality: Int,
+      callback: (ByteArray?) -> Unit
+  ) {
+    val context = frameContext
+    if (context == null || !supportsFrameExtraction()) {
+      callback(null)
+      return
+    }
+    val size = exoPlayer.videoSize
+    val extractor = frameExtractor ?: VideoFrameExtractor(context, frameMediaItem).also {
+      frameExtractor = it
+    }
+    extractor.getFrameAt(positionMs, maxWidth, maxHeight, quality,
+        size.width, size.height, size.pixelWidthHeightRatio, callback)
+  }
   private val playbackExtensions =
       PlaybackExtensionsController(
           exoPlayer,
@@ -500,6 +545,8 @@ constructor(
 
   open fun dispose() {
     isDisposed = true
+    frameExtractor?.close()
+    frameExtractor = null
     mainHandler.removeCallbacksAndMessages(null)
     disposeHandler?.invoke()
     exoPlayerEventListener?.extensionsListener = null
