@@ -1,0 +1,80 @@
+name: Release validation
+
+on:
+  push:
+    branches: [pub-release]
+  pull_request:
+    branches: [pub-release]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dart:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package:
+          - video_player_platform_interface
+          - video_player_android
+          - video_player_avfoundation
+          - video_player_web
+          - video_player
+    defaults:
+      run:
+        working-directory: ${{ matrix.package }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter --version
+      - run: flutter pub get
+      - run: flutter analyze --no-pub
+      - run: flutter test --no-pub
+
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: video_player/example
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: flutter build apk --debug
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: video_player/example
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: flutter build web
+
+  apple:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: video_player/example
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: flutter build ios --simulator --debug
+      - run: flutter build macos --debug
