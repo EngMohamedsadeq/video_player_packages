@@ -1,3 +1,8 @@
+## 1.0.0
+
+* Initial independent release as video_player_extended, preserving upstream history and licensing.
+* Includes Android playback extensions (frame extraction, equalizer, embedded subtitles, live/DVR and engine controls), where applicable.
+
 ## 2.14.1
 
 * Fixes late position updates after a controller is disposed.

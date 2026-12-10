@@ -1,3 +1,8 @@
+## 1.0.0
+
+* Initial independent release as video_player_extended_android, preserving upstream history and licensing.
+* Includes Android playback extensions (frame extraction, equalizer, embedded subtitles, live/DVR and engine controls), where applicable.
+
 ## 2.13.0
 
 * Converts native implementation code to Kotlin.

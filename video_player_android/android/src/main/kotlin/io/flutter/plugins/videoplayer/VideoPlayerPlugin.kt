@@ -75,7 +75,7 @@ class VideoPlayerPlugin
     flutterState.startListening(this, binding.binaryMessenger)
 
     binding.platformViewRegistry.registerViewFactory(
-        "plugins.flutter.dev/video_player_android", PlatformVideoViewFactory(videoPlayers::get))
+        "plugins.flutter.dev/video_player_extended_android", PlatformVideoViewFactory(videoPlayers::get))
   }
 
   override fun onDetachedFromEngine(binding: FlutterPluginBinding) {
@@ -194,7 +194,7 @@ class VideoPlayerPlugin
     val channelSuffix = id.toString()
     setUp(messenger, player, channelSuffix)
     val frameChannel = MethodChannel(
-        messenger, "plugins.flutter.dev/video_player_android/frame_extraction/$channelSuffix")
+        messenger, "plugins.flutter.dev/video_player_extended_android/frame_extraction/$channelSuffix")
     frameChannel.setMethodCallHandler { call, result ->
       when (call.method) {
         "isSupported" -> result.success(player.supportsFrameExtraction())

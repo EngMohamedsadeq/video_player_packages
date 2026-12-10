@@ -7,7 +7,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show listEquals;
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
-import 'package:video_player_platform_interface/video_player_platform_interface.dart'
+import 'package:video_player_extended_platform_interface/video_player_platform_interface.dart'
     as platform_interface;
 
 import '../video_player.dart';

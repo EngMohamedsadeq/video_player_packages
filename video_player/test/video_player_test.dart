@@ -10,10 +10,10 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:video_player/video_player.dart';
-import 'package:video_player_platform_interface/video_player_platform_interface.dart'
+import 'package:video_player_extended/video_player.dart';
+import 'package:video_player_extended_platform_interface/video_player_platform_interface.dart'
     hide VideoAudioTrack, VideoTrack;
-import 'package:video_player_platform_interface/video_player_platform_interface.dart'
+import 'package:video_player_extended_platform_interface/video_player_platform_interface.dart'
     as platform_interface
     show VideoAudioTrack, VideoTrack;
 

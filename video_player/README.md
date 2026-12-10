@@ -1,8 +1,10 @@
 <?code-excerpt path-base="example/lib"?>
 
-# Video Player plugin for Flutter
+# video_player_extended
 
-[![pub package](https://img.shields.io/pub/v/video_player.svg)](https://pub.dev/packages/video_player)
+Independent BSD-licensed fork of Flutter's video_player. Advanced features are Android-specific. Install with `flutter pub add video_player_extended` after publication.
+
+[![pub package](https://img.shields.io/pub/v/video_player_extended.svg)](https://pub.dev/packages/video_player_extended)
 
 A Flutter plugin for iOS, Android and Web for playing back video on a Widget surface.
 
@@ -59,7 +61,7 @@ The `VideoPlayerOptions.mixWithOthers` option can't be implemented in web, at le
 <?code-excerpt "basic.dart (basic-example)"?>
 ```dart
 import 'package:flutter/material.dart';
-import 'package:video_player/video_player.dart';
+import 'package:video_player_extended/video_player_extended.dart';
 
 void main() => runApp(const VideoApp());
 
@@ -136,7 +138,7 @@ the rate of playback for your video.
 For example, when given a value of `2.0`, your video will play at 2x the regular playback speed
 and so on.
 
-To learn about playback speed limitations, see the [`setPlaybackSpeed` method documentation](https://pub.dev/documentation/video_player/latest/video_player/VideoPlayerController/setPlaybackSpeed.html).
+To learn about playback speed limitations, see the [`setPlaybackSpeed` method documentation](https://pub.dev/documentation/video_player_extended/latest/video_player/VideoPlayerController/setPlaybackSpeed.html).
 
 Furthermore, see the example app for an example playback speed implementation.
 
@@ -269,3 +271,7 @@ switch (window.streamType) {
     break;
 }
 ```
+
+## Frame extraction (Android)
+
+The Android implementation provides frame extraction. Check support with the controller before requesting a frame; see `example/lib/frame_extraction_main.dart` for working usage.

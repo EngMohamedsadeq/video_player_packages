@@ -4,7 +4,7 @@
 
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
-import 'package:video_player/video_player.dart';
+import 'package:video_player_extended/video_player.dart';
 
 import 'example_localizations.dart';
 

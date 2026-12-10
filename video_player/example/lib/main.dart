@@ -11,7 +11,7 @@ library;
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:video_player/video_player.dart';
+import 'package:video_player_extended/video_player.dart';
 
 import 'audio_tracks_demo.dart';
 import 'example_localizations.dart';

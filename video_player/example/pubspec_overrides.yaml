@@ -1,5 +1,9 @@
 dependency_overrides:
-  video_player_android:
+  video_player_extended_android:
     path: ../../video_player_android
-  video_player_platform_interface:
+  video_player_extended_platform_interface:
     path: ../../video_player_platform_interface
+  video_player_extended_avfoundation:
+    path: ../../video_player_avfoundation
+  video_player_extended_web:
+    path: ../../video_player_web

@@ -1,3 +1,8 @@
+## 1.0.0
+
+* Initial independent release as video_player_extended_platform_interface, preserving upstream history and licensing.
+* Includes Android playback extensions (frame extraction, equalizer, embedded subtitles, live/DVR and engine controls), where applicable.
+
 ## 6.9.0
 
 * Adds `backBufferDurationMs` to `VideoPlayerOptions` to support configuring the back buffer duration.

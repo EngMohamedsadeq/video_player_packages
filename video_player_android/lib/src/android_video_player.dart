@@ -6,7 +6,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:video_player_platform_interface/video_player_platform_interface.dart';
+import 'package:video_player_extended_platform_interface/video_player_platform_interface.dart';
 
 import 'messages.g.dart' hide videoEvents;
 import 'messages.g.dart' as pigeon show videoEvents;
@@ -46,7 +46,7 @@ class AndroidVideoPlayer extends VideoPlayerPlatform {
   final Map<int, _PlayerInstance> _players = <int, _PlayerInstance>{};
 
   MethodChannel _frameChannel(int playerId) => MethodChannel(
-    'plugins.flutter.dev/video_player_android/frame_extraction/$playerId',
+    'plugins.flutter.dev/video_player_extended_android/frame_extraction/$playerId',
   );
 
   @override

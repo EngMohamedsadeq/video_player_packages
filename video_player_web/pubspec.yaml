@@ -1,0 +1,33 @@
+name: video_player_extended_web
+description: Web implementation of video_player_extended based on the original Flutter plugin.
+repository: https://github.com/EngMohamedsadeq/video_player_packages/tree/pub-release/video_player_web
+issue_tracker: https://github.com/EngMohamedsadeq/video_player_packages/issues
+version: 1.0.0
+
+environment:
+  sdk: ^3.6.0
+  flutter: ">=3.27.0"
+
+flutter:
+  plugin:
+    implements: video_player_extended
+    platforms:
+      web:
+        pluginClass: VideoPlayerPlugin
+        fileName: video_player_web.dart
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
+  video_player_extended_platform_interface: ^1.0.0
+  web: ">=0.5.1 <2.0.0"
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+topics:
+  - video
+  - video-player

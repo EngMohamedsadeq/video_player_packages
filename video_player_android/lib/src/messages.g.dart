@@ -3171,7 +3171,7 @@ class AndroidVideoPlayerApi {
 
 
   Future<void> initialize() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.AndroidVideoPlayerApi.initialize$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.AndroidVideoPlayerApi.initialize$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3188,7 +3188,7 @@ class AndroidVideoPlayerApi {
   }
 
   Future<int> createForPlatformView(CreationOptions options) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.AndroidVideoPlayerApi.createForPlatformView$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.AndroidVideoPlayerApi.createForPlatformView$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3206,7 +3206,7 @@ class AndroidVideoPlayerApi {
   }
 
   Future<TexturePlayerIds> createForTextureView(CreationOptions options) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.AndroidVideoPlayerApi.createForTextureView$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.AndroidVideoPlayerApi.createForTextureView$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3224,7 +3224,7 @@ class AndroidVideoPlayerApi {
   }
 
   Future<void> dispose(int playerId) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.AndroidVideoPlayerApi.dispose$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.AndroidVideoPlayerApi.dispose$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3241,7 +3241,7 @@ class AndroidVideoPlayerApi {
   }
 
   Future<void> setMixWithOthers(bool mixWithOthers) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.AndroidVideoPlayerApi.setMixWithOthers$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.AndroidVideoPlayerApi.setMixWithOthers$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3258,7 +3258,7 @@ class AndroidVideoPlayerApi {
   }
 
   Future<String> getLookupKeyForAsset(String asset, String? packageName) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.AndroidVideoPlayerApi.getLookupKeyForAsset$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.AndroidVideoPlayerApi.getLookupKeyForAsset$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3295,7 +3295,7 @@ class VideoPlayerInstanceApi {
 
   /// Sets whether to automatically loop playback of the video.
   Future<void> setLooping(bool looping) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.VideoPlayerInstanceApi.setLooping$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.VideoPlayerInstanceApi.setLooping$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3313,7 +3313,7 @@ class VideoPlayerInstanceApi {
 
   /// Sets the volume, with 0.0 being muted and 1.0 being full volume.
   Future<void> setVolume(double volume) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.VideoPlayerInstanceApi.setVolume$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.VideoPlayerInstanceApi.setVolume$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3331,7 +3331,7 @@ class VideoPlayerInstanceApi {
 
   /// Sets the playback speed as a multiple of normal speed.
   Future<void> setPlaybackSpeed(double speed) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.VideoPlayerInstanceApi.setPlaybackSpeed$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.VideoPlayerInstanceApi.setPlaybackSpeed$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3349,7 +3349,7 @@ class VideoPlayerInstanceApi {
 
   /// Begins playback if the video is not currently playing.
   Future<void> play() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.VideoPlayerInstanceApi.play$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.VideoPlayerInstanceApi.play$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3367,7 +3367,7 @@ class VideoPlayerInstanceApi {
 
   /// Pauses playback if the video is currently playing.
   Future<void> pause() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.VideoPlayerInstanceApi.pause$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.VideoPlayerInstanceApi.pause$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3385,7 +3385,7 @@ class VideoPlayerInstanceApi {
 
   /// Seeks to the given playback position, in milliseconds.
   Future<void> seekTo(int position) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.VideoPlayerInstanceApi.seekTo$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.VideoPlayerInstanceApi.seekTo$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3403,7 +3403,7 @@ class VideoPlayerInstanceApi {
 
   /// Returns the current playback position, in milliseconds.
   Future<int> getCurrentPosition() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.VideoPlayerInstanceApi.getCurrentPosition$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.VideoPlayerInstanceApi.getCurrentPosition$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3422,7 +3422,7 @@ class VideoPlayerInstanceApi {
 
   /// Returns the current buffer position, in milliseconds.
   Future<int> getBufferedPosition() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.VideoPlayerInstanceApi.getBufferedPosition$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.VideoPlayerInstanceApi.getBufferedPosition$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3441,7 +3441,7 @@ class VideoPlayerInstanceApi {
 
   /// Gets the available audio tracks for the video.
   Future<NativeAudioTrackData> getAudioTracks() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.VideoPlayerInstanceApi.getAudioTracks$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.VideoPlayerInstanceApi.getAudioTracks$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3460,7 +3460,7 @@ class VideoPlayerInstanceApi {
 
   /// Selects which audio track is chosen for playback from its [groupIndex] and [trackIndex]
   Future<void> selectAudioTrack(int groupIndex, int trackIndex) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.VideoPlayerInstanceApi.selectAudioTrack$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.VideoPlayerInstanceApi.selectAudioTrack$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3478,7 +3478,7 @@ class VideoPlayerInstanceApi {
 
   /// Gets the available video tracks for the video.
   Future<NativeVideoTrackData> getVideoTracks() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.VideoPlayerInstanceApi.getVideoTracks$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.VideoPlayerInstanceApi.getVideoTracks$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3497,7 +3497,7 @@ class VideoPlayerInstanceApi {
 
   /// Selects which video track is chosen for playback from its [groupIndex] and [trackIndex].
   Future<void> selectVideoTrack(int groupIndex, int trackIndex) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.VideoPlayerInstanceApi.selectVideoTrack$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.VideoPlayerInstanceApi.selectVideoTrack$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3516,7 +3516,7 @@ class VideoPlayerInstanceApi {
   /// Enables automatic video quality selection, allowing the player to adaptively
   /// switch between available video tracks based on network conditions.
   Future<void> enableAutoVideoQuality() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.VideoPlayerInstanceApi.enableAutoVideoQuality$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.VideoPlayerInstanceApi.enableAutoVideoQuality$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3534,7 +3534,7 @@ class VideoPlayerInstanceApi {
 
   /// Gets the available embedded subtitle tracks for the video.
   Future<NativeSubtitleTrackData> getSubtitleTracks() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.VideoPlayerInstanceApi.getSubtitleTracks$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.VideoPlayerInstanceApi.getSubtitleTracks$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3553,7 +3553,7 @@ class VideoPlayerInstanceApi {
 
   /// Selects an embedded subtitle track from its [groupIndex] and [trackIndex].
   Future<void> selectSubtitleTrack(int groupIndex, int trackIndex) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.VideoPlayerInstanceApi.selectSubtitleTrack$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.VideoPlayerInstanceApi.selectSubtitleTrack$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3571,7 +3571,7 @@ class VideoPlayerInstanceApi {
 
   /// Disables embedded subtitle tracks.
   Future<void> disableSubtitleTracks() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.VideoPlayerInstanceApi.disableSubtitleTracks$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.VideoPlayerInstanceApi.disableSubtitleTracks$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3589,7 +3589,7 @@ class VideoPlayerInstanceApi {
 
   /// Gets the current audio equalizer state and support details.
   Future<PlatformEqualizerState> getEqualizerState() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.VideoPlayerInstanceApi.getEqualizerState$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.VideoPlayerInstanceApi.getEqualizerState$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3608,7 +3608,7 @@ class VideoPlayerInstanceApi {
 
   /// Enables or disables the native audio equalizer and returns updated state.
   Future<PlatformEqualizerState> setEqualizerEnabled(bool enabled) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.VideoPlayerInstanceApi.setEqualizerEnabled$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.VideoPlayerInstanceApi.setEqualizerEnabled$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3627,7 +3627,7 @@ class VideoPlayerInstanceApi {
 
   /// Selects a built-in equalizer preset by [presetIndex] and returns updated state.
   Future<PlatformEqualizerState> setEqualizerPreset(int presetIndex) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.VideoPlayerInstanceApi.setEqualizerPreset$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.VideoPlayerInstanceApi.setEqualizerPreset$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3646,7 +3646,7 @@ class VideoPlayerInstanceApi {
 
   /// Sets the gain in millibels for equalizer band [bandIndex] and returns updated state.
   Future<PlatformEqualizerState> setEqualizerBandLevel(int bandIndex, int levelMillibels) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.VideoPlayerInstanceApi.setEqualizerBandLevel$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.VideoPlayerInstanceApi.setEqualizerBandLevel$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3665,7 +3665,7 @@ class VideoPlayerInstanceApi {
 
   /// Sets the gain in millibels for all equalizer bands and returns updated state.
   Future<PlatformEqualizerState> setEqualizerBandLevels(List<int> levelsMillibels) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.VideoPlayerInstanceApi.setEqualizerBandLevels$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.VideoPlayerInstanceApi.setEqualizerBandLevels$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3684,7 +3684,7 @@ class VideoPlayerInstanceApi {
 
   /// Resets all equalizer band gains to zero millibels and returns updated state.
   Future<PlatformEqualizerState> resetEqualizer() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.VideoPlayerInstanceApi.resetEqualizer$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.VideoPlayerInstanceApi.resetEqualizer$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3703,7 +3703,7 @@ class VideoPlayerInstanceApi {
 
   /// Gets the current timeline window, live state, and DVR bounds.
   Future<PlatformPlaybackWindow> getPlaybackWindow() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.VideoPlayerInstanceApi.getPlaybackWindow$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.VideoPlayerInstanceApi.getPlaybackWindow$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3723,7 +3723,7 @@ class VideoPlayerInstanceApi {
   /// Seeks within the current playback or DVR window, translating from an
   /// optional origin window snapshot.
   Future<void> seekInPlaybackWindow(PlaybackWindowSeekRequest request) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.VideoPlayerInstanceApi.seekInPlaybackWindow$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.VideoPlayerInstanceApi.seekInPlaybackWindow$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3741,7 +3741,7 @@ class VideoPlayerInstanceApi {
 
   /// Seeks to the default live edge position of a dynamic live stream.
   Future<void> seekToLivePosition() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.VideoPlayerInstanceApi.seekToLivePosition$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.VideoPlayerInstanceApi.seekToLivePosition$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3759,7 +3759,7 @@ class VideoPlayerInstanceApi {
 
   /// Returns the actual Media3 feature support capabilities for this player.
   Future<PlatformPlaybackCapabilities> getPlaybackCapabilities() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.VideoPlayerInstanceApi.getPlaybackCapabilities$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.VideoPlayerInstanceApi.getPlaybackCapabilities$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3778,7 +3778,7 @@ class VideoPlayerInstanceApi {
 
   /// Sets the ExoPlayer CPU/Wi-Fi wake lock mode.
   Future<void> setWakeMode(PlatformWakeMode mode) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.VideoPlayerInstanceApi.setWakeMode$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.VideoPlayerInstanceApi.setWakeMode$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3796,7 +3796,7 @@ class VideoPlayerInstanceApi {
 
   /// Updates audio offload preferences.
   Future<void> setAudioOffloadPreferences(PlatformAudioOffloadPreferences preferences) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.VideoPlayerInstanceApi.setAudioOffloadPreferences$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.VideoPlayerInstanceApi.setAudioOffloadPreferences$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3814,7 +3814,7 @@ class VideoPlayerInstanceApi {
 
   /// Sets whether playback pauses when audio output becomes noisy.
   Future<void> setHandleAudioBecomingNoisy(bool enabled) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.VideoPlayerInstanceApi.setHandleAudioBecomingNoisy$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.VideoPlayerInstanceApi.setHandleAudioBecomingNoisy$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3832,7 +3832,7 @@ class VideoPlayerInstanceApi {
 
   /// Enables or disables video track decoding while keeping audio active.
   Future<void> setVideoTrackEnabled(bool enabled) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.VideoPlayerInstanceApi.setVideoTrackEnabled$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.VideoPlayerInstanceApi.setVideoTrackEnabled$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3850,7 +3850,7 @@ class VideoPlayerInstanceApi {
 
   /// Enables or disables Media3 scrubbing mode optimization.
   Future<void> setScrubbingModeEnabled(bool enabled) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.VideoPlayerInstanceApi.setScrubbingModeEnabled$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.VideoPlayerInstanceApi.setScrubbingModeEnabled$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3868,7 +3868,7 @@ class VideoPlayerInstanceApi {
 
   /// Updates Media3 scrubbing mode optimization parameters.
   Future<void> setScrubbingModeParameters(PlatformScrubbingModeParameters parameters) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.VideoPlayerInstanceApi.setScrubbingModeParameters$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.VideoPlayerInstanceApi.setScrubbingModeParameters$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3886,7 +3886,7 @@ class VideoPlayerInstanceApi {
 
   /// Sets display frame-rate matching strategy on supported surfaces.
   Future<void> setVideoChangeFrameRateStrategy(PlatformVideoFrameRateStrategy strategy) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.VideoPlayerInstanceApi.setVideoChangeFrameRateStrategy$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.VideoPlayerInstanceApi.setVideoChangeFrameRateStrategy$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3904,7 +3904,7 @@ class VideoPlayerInstanceApi {
 
   /// Applies adaptive video and audio quality constraints.
   Future<void> setQualityConstraints(PlatformQualityConstraints constraints) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.VideoPlayerInstanceApi.setQualityConstraints$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.VideoPlayerInstanceApi.setQualityConstraints$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3922,7 +3922,7 @@ class VideoPlayerInstanceApi {
 
   /// Clears adaptive quality and bitrate constraints.
   Future<void> clearQualityConstraints() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_android.VideoPlayerInstanceApi.clearQualityConstraints$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.video_player_extended_android.VideoPlayerInstanceApi.clearQualityConstraints$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -3950,7 +3950,7 @@ Stream<PlatformVideoEvent> videoEvents( {String instanceName = ''}) {
     instanceName = '.$instanceName';
   }
   final EventChannel videoEventsChannel =
-      EventChannel('dev.flutter.pigeon.video_player_android.VideoEventChannel.videoEvents$instanceName', pigeonMethodCodec);
+      EventChannel('dev.flutter.pigeon.video_player_extended_android.VideoEventChannel.videoEvents$instanceName', pigeonMethodCodec);
   return videoEventsChannel.receiveBroadcastStream().map((dynamic event) {
     return event as PlatformVideoEvent;
   });
