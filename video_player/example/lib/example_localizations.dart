@@ -4,6 +4,7 @@
 
 // ignore_for_file: public_member_api_docs
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 typedef ExampleMessage = ({String en, String ar});

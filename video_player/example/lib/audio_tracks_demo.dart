@@ -226,7 +226,7 @@ class _AudioTracksDemoState extends State<AudioTracksDemo> {
       return const Center(child: CircularProgressIndicator());
     }
 
-    if (_error case final String error?) {
+    if (_error case final ExampleMessage error?) {
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -234,7 +234,7 @@ class _AudioTracksDemoState extends State<AudioTracksDemo> {
             Icon(Icons.error, size: 48, color: Colors.red[300]),
             const SizedBox(height: 16),
             Text(
-              error,
+              translateMessage(context, error),
               style: const TextStyle(color: Colors.white),
               textAlign: TextAlign.center,
             ),

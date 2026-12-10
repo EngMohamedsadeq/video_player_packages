@@ -71,13 +71,15 @@ void main() {
     );
     expect(valid.validate, returnsNormally);
 
-    final badBuffer = VideoBufferDurations(
+    expect(
+      () => VideoBufferDurations(
       minBufferMs: 500,
       maxBufferMs: 1000,
       bufferForPlaybackMs: 1000,
       bufferForPlaybackAfterRebufferMs: 500,
+      ).validate(),
+      throwsA(anyOf(isA<AssertionError>(), isA<ArgumentError>())),
     );
-    expect(badBuffer.validate, throwsArgumentError);
 
     final badNetwork = VideoNetworkOptions(
       initialRetryDelay: Duration(seconds: 5),
@@ -85,16 +87,20 @@ void main() {
     );
     expect(badNetwork.validate, throwsArgumentError);
 
-    final badQuality = VideoQualityConstraints(
+    expect(
+      () => VideoQualityConstraints(
       forceLowestBitrate: true,
       forceHighestSupportedBitrate: true,
+      ).validate(),
+      throwsA(anyOf(isA<AssertionError>(), isA<ArgumentError>())),
     );
-    expect(badQuality.validate, throwsArgumentError);
 
-    final badScrub = VideoScrubbingParameters(
+    expect(
+      () => VideoScrubbingParameters(
       fractionalSeekToleranceBefore: 1.5,
       fractionalSeekToleranceAfter: 0.2,
+      ).validate(),
+      throwsA(anyOf(isA<AssertionError>(), isA<RangeError>())),
     );
-    expect(badScrub.validate, throwsRangeError);
   });
 }

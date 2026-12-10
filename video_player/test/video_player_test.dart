@@ -100,6 +100,20 @@ class FakeController extends ValueNotifier<VideoPlayerValue> implements VideoPla
   bool isVideoTrackSupportAvailable() => false;
 
   @override
+  bool isFrameExtractionSupportAvailable() => false;
+
+  @override
+  Future<bool> isFrameExtractionSupported() async => false;
+
+  @override
+  Future<Uint8List?> getFrameAt(
+    Duration position, {
+    int maxWidth = 240,
+    int maxHeight = 240,
+    int quality = 80,
+  }) async => null;
+
+  @override
   Future<List<VideoAudioTrack>> getAudioTracks() async {
     return <VideoAudioTrack>[
       const VideoAudioTrack(id: 'track_1', label: 'English', language: 'en', isSelected: true),

@@ -39,6 +39,7 @@ class _ExampleAppState extends State<_ExampleApp> {
       child: MaterialApp(
         locale: Locale(_arabic ? 'ar' : 'en'),
         supportedLocales: const <Locale>[Locale('ar'), Locale('en')],
+        // ignore: deprecated_member_use
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: _App(),
       ),

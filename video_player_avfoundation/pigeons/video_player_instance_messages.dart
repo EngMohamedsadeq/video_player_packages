@@ -10,9 +10,9 @@ import 'package:pigeon/pigeon.dart';
   PigeonOptions(
     dartOut: 'lib/src/video_player_instance_messages.g.dart',
     objcHeaderOut:
-        'darwin/video_player_avfoundation/Sources/video_player_avfoundation_objc/include/video_player_avfoundation_objc/VideoPlayerInstanceMessages.g.h',
+        'darwin/video_player_extended_avfoundation/Sources/video_player_avfoundation_objc/include/video_player_avfoundation_objc/VideoPlayerInstanceMessages.g.h',
     objcSourceOut:
-        'darwin/video_player_avfoundation/Sources/video_player_avfoundation_objc/VideoPlayerInstanceMessages.g.m',
+        'darwin/video_player_extended_avfoundation/Sources/video_player_avfoundation_objc/VideoPlayerInstanceMessages.g.m',
     objcOptions: ObjcOptions(
       prefix: 'FVP',
       headerIncludePath: './include/video_player_avfoundation_objc/VideoPlayerInstanceMessages.g.h',

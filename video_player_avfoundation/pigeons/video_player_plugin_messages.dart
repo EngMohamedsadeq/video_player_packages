@@ -10,7 +10,7 @@ import 'package:pigeon/pigeon.dart';
   PigeonOptions(
     dartOut: 'lib/src/video_player_plugin_messages.g.dart',
     swiftOut:
-        'darwin/video_player_avfoundation/Sources/video_player_avfoundation/VideoPlayerPluginMessages.g.swift',
+        'darwin/video_player_extended_avfoundation/Sources/video_player_avfoundation/VideoPlayerPluginMessages.g.swift',
     copyrightHeader: 'pigeons/copyright.txt',
   ),
 )
