@@ -1815,7 +1815,13 @@ void main() {
           'playbackSpeed: 1.5, '
           'errorDescription: null, '
           'isCompleted: false, '
-          'preventsDisplaySleepDuringVideoPlayback: true),',
+          'preventsDisplaySleepDuringVideoPlayback: true, '
+          'playbackWindow: ${const VideoPlaybackWindow.unknown()}, '
+          'subtitleTracks: [], '
+          'subtitleCues: [], '
+          'equalizerState: ${const VideoEqualizerState.unsupported()}, '
+          'playbackCapabilities: ${const VideoPlaybackCapabilities.unsupported()}, '
+          'isVideoTrackEnabled: true),',
         );
       });
 
@@ -2298,11 +2304,22 @@ void main() {
       await tester.pumpWidget(Directionality(textDirection: TextDirection.ltr, child: widget));
 
       final Rect rect = tester.getRect(find.byWidget(widget));
-      await tester.dragFrom(rect.center, const Offset(10.0, 0.0));
-      await tester.pumpAndSettle();
-
-      expect(fakeVideoPlayerPlatform.calls, contains('setScrubbingModeEnabled'));
-      await tester.runAsync(controller.dispose);
+      try {
+        final TestGesture gesture = await tester.startGesture(rect.center);
+        await gesture.moveBy(const Offset(60.0, 0.0));
+        await tester.pump();
+        expect(fakeVideoPlayerPlatform.calls, contains('setScrubbingModeEnabled'));
+        await gesture.moveBy(const Offset(20.0, 0.0));
+        await gesture.up();
+        await tester.pumpAndSettle();
+        expect(
+          fakeVideoPlayerPlatform.calls.where((call) => call == 'setScrubbingModeEnabled'),
+          hasLength(2),
+        );
+      } finally {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.runAsync(controller.dispose);
+      }
     });
 
     test('VideoPlayerController forwards runtime engine controls and capability query', () async {
